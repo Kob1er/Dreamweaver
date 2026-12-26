@@ -16,6 +16,8 @@ public final class Dreamweaver implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        DreamBlocks.init();
+        DreamItems.init();
         LOGGER.info("Dreamweaver initialized");
 
         // Только для CI (задача runSmokeServer).
