@@ -1,0 +1,81 @@
+name: apply-update
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'updates/*.zip'
+  workflow_dispatch:
+
+concurrency:
+  group: apply-update
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.commit.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Unpack update archives
+        run: |
+          python3 -I - <<'PY'
+          import pathlib, sys, zipfile
+
+          ALLOWED = {"src", "gradle", "docs", "build.gradle", "settings.gradle",
+                     "gradle.properties", "gradlew", "gradlew.bat",
+                     ".gitignore", ".gitattributes", "README.md"}
+          root = pathlib.Path.cwd().resolve()
+
+          def target(name):
+              path = pathlib.PurePosixPath(name)
+              if (not path.parts or path.is_absolute() or ".." in path.parts
+                      or "\\" in name or path.parts[0] not in ALLOWED):
+                  sys.exit(f"::error::Path not allowed in update: {name}")
+              result = (root / path).resolve()
+              if root not in result.parents:
+                  sys.exit(f"::error::Path leaves the repository: {name}")
+              return result
+
+          for archive in sorted((root / "updates").glob("*.zip")):
+              print(f"Applying {archive.name}")
+              with zipfile.ZipFile(archive) as z:
+                  for info in z.infolist():
+                      name = info.filename
+                      if info.is_dir() or name.startswith("__MACOSX/") or name.endswith(".DS_Store"):
+                          continue
+                      if name == "DELETE.txt":
+                          for line in z.read(info).decode("utf-8-sig").splitlines():
+                              if line.strip():
+                                  target(line.strip()).unlink(missing_ok=True)
+                                  print("  deleted", line.strip())
+                          continue
+                      out = target(name)
+                      out.parent.mkdir(parents=True, exist_ok=True)
+                      out.write_bytes(z.read(info))
+                      print("  wrote", name)
+              archive.unlink()
+          PY
+
+      - name: Commit
+        id: commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "chore: apply update archive"
+          git push
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  # Коммит от GITHUB_TOKEN не запускает другие workflow, поэтому сборка вызывается здесь.
+  build:
+    needs: apply
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.apply.outputs.sha }}
