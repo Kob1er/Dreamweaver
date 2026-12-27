@@ -15,5 +15,7 @@
   "message.dreamweaver.altar_empty": "Алтарь пуст: нужен аметист или Осколок сна",
   "message.dreamweaver.altar_wrong_world": "Алтарь работает только в обычном мире",
   "message.dreamweaver.collapse": "Ясность иссякла, вас выбросило из сна",
-  "message.dreamweaver.cured": "Сон под Ловцом снов снял Искажение"
+  "message.dreamweaver.cured": "Сон под Ловцом снов снял Искажение",
+  "block.dreamweaver.dream_eye": "Бдящий нарост",
+  "block.dreamweaver.dream_upflow": "Обратный поток"
 }

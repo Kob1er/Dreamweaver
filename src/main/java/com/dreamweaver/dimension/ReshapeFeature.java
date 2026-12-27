@@ -18,21 +18,31 @@ import java.util.Set;
 
 /** Заменяет породу и грунт в чанке на блоки сна. Рельеф не меняется. */
 public final class ReshapeFeature extends Feature<DefaultFeatureConfig> {
+    /** Рудные жилы и прочая порода, не входящая в BASE_STONE_OVERWORLD. */
+    private static final Set<Block> STONE_LIKE = Set.of(
+            Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.CALCITE, Blocks.TERRACOTTA,
+            Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, Blocks.RAW_IRON_BLOCK,
+            Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE, Blocks.RAW_COPPER_BLOCK);
+
     public ReshapeFeature(Codec<DefaultFeatureConfig> codec) {
         super(codec);
+    }
+
+    /** Блок сна вместо обычного; прочие блоки возвращаются без изменений. */
+    static BlockState reshaped(BlockState state) {
+        if (state.isIn(BlockTags.BASE_STONE_OVERWORLD) || STONE_LIKE.contains(state.getBlock())) {
+            return DreamBlocks.DREAM_SLATE.getDefaultState();
+        }
+        if (state.isIn(BlockTags.DIRT) || state.isIn(BlockTags.SAND) || state.isOf(Blocks.GRAVEL)) {
+            return DreamBlocks.ASH_MOSS.getDefaultState();
+        }
+        return state;
     }
 
     @Override
     public boolean generate(FeatureContext<DefaultFeatureConfig> context) {
         StructureWorldAccess world = context.getWorld();
         ChunkPos chunk = new ChunkPos(context.getOrigin());
-        // Рудные жилы и прочая порода, не входящая в BASE_STONE_OVERWORLD.
-        Set<Block> stoneLike = Set.of(
-                Blocks.SANDSTONE, Blocks.RED_SANDSTONE, Blocks.CALCITE, Blocks.TERRACOTTA,
-                Blocks.IRON_ORE, Blocks.DEEPSLATE_IRON_ORE, Blocks.RAW_IRON_BLOCK,
-                Blocks.COPPER_ORE, Blocks.DEEPSLATE_COPPER_ORE, Blocks.RAW_COPPER_BLOCK);
-        BlockState slate = DreamBlocks.DREAM_SLATE.getDefaultState();
-        BlockState moss = DreamBlocks.ASH_MOSS.getDefaultState();
         BlockPos.Mutable pos = new BlockPos.Mutable();
 
         for (int x = chunk.getStartX(); x <= chunk.getEndX(); x++) {
@@ -43,11 +53,9 @@ public final class ReshapeFeature extends Feature<DefaultFeatureConfig> {
                     if (state.isAir()) {
                         continue;
                     }
-                    if (state.isIn(BlockTags.BASE_STONE_OVERWORLD) || stoneLike.contains(state.getBlock())) {
-                        world.setBlockState(pos, slate, Block.NOTIFY_LISTENERS);
-                    } else if (state.isIn(BlockTags.DIRT) || state.isIn(BlockTags.SAND)
-                            || state.isOf(Blocks.GRAVEL)) {
-                        world.setBlockState(pos, moss, Block.NOTIFY_LISTENERS);
+                    BlockState replacement = reshaped(state);
+                    if (replacement != state) {
+                        world.setBlockState(pos, replacement, Block.NOTIFY_LISTENERS);
                     }
                 }
             }

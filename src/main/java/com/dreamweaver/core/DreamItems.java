@@ -29,6 +29,8 @@ public final class DreamItems {
                         entries.add(DreamBlocks.SHARD_ORE);
                         entries.add(DreamBlocks.DREAM_ALTAR);
                         entries.add(DreamBlocks.DREAM_CATCHER);
+                        entries.add(DreamBlocks.DREAM_EYE);
+                        entries.add(DreamBlocks.DREAM_UPFLOW);
                     })
                     .build());
 

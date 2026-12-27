@@ -1,0 +1,9 @@
+{
+  "feature": "dreamweaver:inverted_castle",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 90
+    }
+  ]
+}

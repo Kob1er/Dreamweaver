@@ -14,6 +14,12 @@ public final class DreamDimensionEffects extends DimensionEffects {
         return color;
     }
 
+    /** Без закатного зарева: время в измерении стоит, и оно красило бы туман в оранжевый. */
+    @Override
+    public float[] getFogColorOverride(float skyAngle, float tickDelta) {
+        return null;
+    }
+
     @Override
     public boolean useThickFog(int camX, int camY) {
         return true;

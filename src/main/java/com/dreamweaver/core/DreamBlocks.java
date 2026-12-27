@@ -3,6 +3,7 @@ package com.dreamweaver.core;
 import com.dreamweaver.dimension.DreamAltarBlock;
 import com.dreamweaver.dimension.DreamCatcherBlock;
 import com.dreamweaver.dimension.DreamEchoBlock;
+import com.dreamweaver.dimension.UpflowBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -54,6 +55,21 @@ public final class DreamBlocks {
             .noCollision()
             .nonOpaque()
             .sounds(BlockSoundGroup.WOOL)));
+
+    public static final Block DREAM_EYE = register("dream_eye", new Block(AbstractBlock.Settings.create()
+            .mapColor(MapColor.LIGHT_GRAY)
+            .strength(1.0f)
+            .luminance(state -> 5)
+            .sounds(BlockSoundGroup.SCULK)));
+
+    public static final Block DREAM_UPFLOW = register("dream_upflow", new UpflowBlock(AbstractBlock.Settings.create()
+            .mapColor(MapColor.PURPLE)
+            .noCollision()
+            .nonOpaque()
+            .replaceable()
+            .dropsNothing()
+            .luminance(state -> 3)
+            .sounds(BlockSoundGroup.WET_GRASS)));
 
     /** Без предмета: появляется только во сне и не ломается. */
     public static final Block DREAM_ECHO = Registry.register(Registries.BLOCK, Dreamweaver.id("dream_echo"),

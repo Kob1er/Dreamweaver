@@ -30,7 +30,10 @@ public final class InvertedTreeFeature extends Feature<DefaultFeatureConfig> {
         int height = 6 + random.nextInt(4);
         canopy(world, random, origin.up(), 2);
         for (int i = 0; i < height; i++) {
-            world.setBlockState(origin.up(i), DreamBlocks.DREAM_LOG.getDefaultState(), Block.NOTIFY_LISTENERS);
+            // Иногда из ствола смотрит глаз.
+            boolean eye = i == height / 2 && random.nextInt(4) == 0;
+            world.setBlockState(origin.up(i), (eye ? DreamBlocks.DREAM_EYE : DreamBlocks.DREAM_LOG).getDefaultState(),
+                    Block.NOTIFY_LISTENERS);
         }
 
         BlockPos crown = origin.up(height - 1);

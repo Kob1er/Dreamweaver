@@ -3,12 +3,12 @@
   "temperature": 0.5,
   "downfall": 0.0,
   "effects": {
-    "fog_color": 2042442,
-    "sky_color": 2042442,
-    "water_color": 3030671,
-    "water_fog_color": 659504,
-    "grass_color": 9078440,
-    "foliage_color": 8022696,
+    "fog_color": 657424,
+    "sky_color": 657424,
+    "water_color": 2754060,
+    "water_fog_color": 655880,
+    "grass_color": 4866640,
+    "foliage_color": 3812930,
     "particle": {
       "options": {
         "type": "minecraft:white_ash"
@@ -18,13 +18,13 @@
     "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
     "mood_sound": {
       "sound": "minecraft:ambient.cave",
-      "tick_delay": 6000,
+      "tick_delay": 2000,
       "block_search_extent": 8,
       "offset": 2.0
     },
     "additions_sound": {
-      "sound": "minecraft:ambient.warped_forest.additions",
-      "tick_chance": 0.004
+      "sound": "minecraft:ambient.soul_sand_valley.additions",
+      "tick_chance": 0.006
     }
   },
   "spawners": {},
@@ -50,7 +50,11 @@
     [
       "dreamweaver:reshape",
       "dreamweaver:shard_ore",
-      "dreamweaver:floating_island"
+      "dreamweaver:ribcage",
+      "dreamweaver:floating_island",
+      "dreamweaver:upflow_sea",
+      "dreamweaver:inverted_tower",
+      "dreamweaver:inverted_castle"
     ]
   ]
 }

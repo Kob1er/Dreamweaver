@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dreamweaver:dream_log"
+    "dreamweaver:dream_log",
+    "dreamweaver:dream_eye"
   ]
 }

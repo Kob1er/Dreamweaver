@@ -6,10 +6,12 @@ import com.dreamweaver.state.DreamDataHolder;
 import com.dreamweaver.state.DreamState;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.random.Random;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -39,6 +41,7 @@ public final class Dreamweaver implements ModInitializer {
                     throw new IllegalStateException("ServerPlayerEntity mixin is not applied");
                 }
                 checkDreamWorld(server.getWorld(DreamDimension.WORLD));
+                checkFeatures(server.getWorld(DreamDimension.WORLD));
                 for (String recipe : new String[] {"dream_altar", "dream_catcher"}) {
                     if (server.getRecipeManager().get(id(recipe)).isEmpty()) {
                         throw new IllegalStateException("Recipe is not loaded: " + recipe);
@@ -47,6 +50,19 @@ public final class Dreamweaver implements ModInitializer {
                 LOGGER.info("Dreamweaver smoke test passed");
                 server.stop(false);
             });
+        }
+    }
+
+    /** Принудительно строит редкие объекты, чтобы ошибки всплыли в CI. */
+    private static void checkFeatures(ServerWorld dream) {
+        var registry = dream.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE);
+        for (String name : new String[] {"rift", "spire", "uprooted", "upflow", "ribcage",
+                "inverted_tower", "inverted_castle"}) {
+            var feature = registry.get(id(name));
+            if (feature == null) {
+                throw new IllegalStateException("Feature is not loaded: " + name);
+            }
+            feature.generate(dream, dream.getChunkManager().getChunkGenerator(), Random.create(1L), BlockPos.ORIGIN);
         }
     }
 

@@ -1,0 +1,9 @@
+{
+  "feature": "dreamweaver:upflow",
+  "placement": [
+    {
+      "type": "minecraft:rarity_filter",
+      "chance": 7
+    }
+  ]
+}

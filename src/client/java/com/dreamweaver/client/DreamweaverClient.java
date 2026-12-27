@@ -3,6 +3,7 @@ package com.dreamweaver.client;
 import com.dreamweaver.core.DreamBlocks;
 import com.dreamweaver.core.DreamNetworking;
 import com.dreamweaver.core.Dreamweaver;
+import com.dreamweaver.dimension.DreamDimension;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -24,6 +25,8 @@ public final class DreamweaverClient implements ClientModInitializer {
         DimensionRenderingRegistry.registerDimensionEffects(Dreamweaver.id("dream"), new DreamDimensionEffects());
 
         BlockRenderLayerMap.INSTANCE.putBlock(DreamBlocks.DREAM_CATCHER, RenderLayer.getCutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(DreamBlocks.DREAM_UPFLOW, RenderLayer.getTranslucent());
+        DimensionRenderingRegistry.registerSkyRenderer(DreamDimension.WORLD, new DreamSkyRenderer());
 
         DreamHud.register();
         DreamFeedback.register();

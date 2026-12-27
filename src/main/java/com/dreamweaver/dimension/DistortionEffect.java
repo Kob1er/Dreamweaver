@@ -22,8 +22,9 @@ public final class DistortionEffect extends StatusEffect {
         StatusEffectInstance current = player.getStatusEffect(DreamEffects.DISTORTION);
         int amplifier = current == null ? 0 : Math.min(current.getAmplifier() + 1, 3);
         int duration = 2400 * (amplifier + 1);
-        player.addStatusEffect(new StatusEffectInstance(DreamEffects.DISTORTION, duration, amplifier));
-        player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, duration, 0));
+        player.addStatusEffect(new StatusEffectInstance(DreamEffects.DISTORTION, duration, amplifier,
+                false, false, true));
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, duration, 0, false, false, true));
     }
 
     @Override
