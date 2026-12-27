@@ -13,5 +13,7 @@
   "effect.dreamweaver.distortion": "Distortion",
   "message.dreamweaver.arrived": "An altar echo lies under your feet: %s %s %s. Use it to wake up.",
   "message.dreamweaver.altar_empty": "The altar is empty: it needs amethyst or a Dream Shard",
-  "message.dreamweaver.altar_wrong_world": "The altar only works in the Overworld"
+  "message.dreamweaver.altar_wrong_world": "The altar only works in the Overworld",
+  "message.dreamweaver.collapse": "Your lucidity ran out and the dream threw you out",
+  "message.dreamweaver.cured": "Sleeping under the Dream Catcher lifted the Distortion"
 }

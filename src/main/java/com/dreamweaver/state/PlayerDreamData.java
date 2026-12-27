@@ -28,8 +28,18 @@ public final class PlayerDreamData {
         }
     };
 
-    /** SOFT сохраняет добычу, HARD (смерть) нет. */
-    public enum Wake { SOFT, HARD }
+    /** SOFT сохраняет добычу; HARD (смерть) и COLLAPSE (нулевая Ясность) нет. Порядок задаёт приоритет. */
+    public enum Wake { SOFT, HARD, COLLAPSE }
+
+    private float lastHealth = -1.0f;
+
+    float getLastHealth() {
+        return lastHealth;
+    }
+
+    void setLastHealth(float health) {
+        lastHealth = health;
+    }
 
     public SimpleInventory getSatchel() {
         return satchel;
@@ -84,8 +94,8 @@ public final class PlayerDreamData {
     }
 
     public void requestWake(Wake wake) {
-        // Смерть в том же тике важнее обычного пробуждения.
-        if (pendingWake != Wake.HARD) {
+        // Из нескольких причин в одном тике побеждает самая тяжёлая.
+        if (pendingWake == null || wake.ordinal() > pendingWake.ordinal()) {
             pendingWake = wake;
         }
     }

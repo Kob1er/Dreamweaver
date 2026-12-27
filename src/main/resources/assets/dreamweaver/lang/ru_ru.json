@@ -13,5 +13,7 @@
   "effect.dreamweaver.distortion": "Искажение",
   "message.dreamweaver.arrived": "Отголосок алтаря под ногами: %s %s %s. Нажмите на него, чтобы проснуться.",
   "message.dreamweaver.altar_empty": "Алтарь пуст: нужен аметист или Осколок сна",
-  "message.dreamweaver.altar_wrong_world": "Алтарь работает только в обычном мире"
+  "message.dreamweaver.altar_wrong_world": "Алтарь работает только в обычном мире",
+  "message.dreamweaver.collapse": "Ясность иссякла, вас выбросило из сна",
+  "message.dreamweaver.cured": "Сон под Ловцом снов снял Искажение"
 }

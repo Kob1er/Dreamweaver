@@ -16,10 +16,7 @@ public final class DreamweaverClient implements ClientModInitializer {
         ClientPlayNetworking.registerGlobalReceiver(DreamNetworking.SYNC_STATE, (client, handler, buf, sender) -> {
             // Буфер читается в сетевом потоке, состояние меняется в основном.
             float clarity = buf.readFloat();
-            client.execute(() -> {
-                ClientDreamState.setClarity(clarity);
-                Dreamweaver.LOGGER.info("Dream state synced: clarity={}", clarity);
-            });
+            client.execute(() -> ClientDreamState.setClarity(clarity));
         });
 
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClientDreamState.reset());
@@ -27,6 +24,9 @@ public final class DreamweaverClient implements ClientModInitializer {
         DimensionRenderingRegistry.registerDimensionEffects(Dreamweaver.id("dream"), new DreamDimensionEffects());
 
         BlockRenderLayerMap.INSTANCE.putBlock(DreamBlocks.DREAM_CATCHER, RenderLayer.getCutout());
+
+        DreamHud.register();
+        DreamFeedback.register();
 
         Dreamweaver.LOGGER.info("Dreamweaver client initialized");
     }

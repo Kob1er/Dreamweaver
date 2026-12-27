@@ -1,7 +1,6 @@
 package com.dreamweaver.dimension;
 
 import com.dreamweaver.core.DreamBlocks;
-import com.dreamweaver.core.DreamEffects;
 import com.dreamweaver.core.DreamItems;
 import com.dreamweaver.core.DreamTags;
 import com.dreamweaver.state.DreamSnapshot;
@@ -15,8 +14,6 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.RespawnAnchorBlock;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
@@ -84,11 +81,14 @@ public final class DreamTravel {
         player.teleport(target, pos.x, pos.y, pos.z, yaw, pitch);
         loot.forEach(player.getInventory()::offerOrDrop);
 
-        // Жёсткое пробуждение без уцелевшего алтаря оставляет Искажение.
-        if (wake == PlayerDreamData.Wake.HARD
-                && (altar == null || !server.getOverworld().getBlockState(altar).isOf(DreamBlocks.DREAM_ALTAR))) {
-            player.addStatusEffect(new StatusEffectInstance(DreamEffects.DISTORTION, 2400, 0));
-            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 2400, 0));
+        // Алтарь спасает от Искажения при смерти, но не при нулевой Ясности.
+        boolean anchored = altar != null
+                && server.getOverworld().getBlockState(altar).isOf(DreamBlocks.DREAM_ALTAR);
+        if (wake == PlayerDreamData.Wake.COLLAPSE) {
+            player.sendMessage(Text.translatable("message.dreamweaver.collapse"), true);
+        }
+        if (wake == PlayerDreamData.Wake.COLLAPSE || (wake == PlayerDreamData.Wake.HARD && !anchored)) {
+            DistortionEffect.apply(player);
         }
     }
 

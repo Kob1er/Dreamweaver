@@ -6,11 +6,14 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.BundleItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.PotionItem;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
 import net.minecraft.server.network.ServerPlayerEntity;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -62,6 +65,10 @@ public final class DreamSnapshot {
             }
         }
         data.setSnapshot(snapshot);
+        data.setClarity(PlayerDreamData.MAX_CLARITY);
+        // Голод во сне не тратится, а сытость не должна мешать бегу.
+        player.getHungerManager().setFoodLevel(20);
+        DreamState.sync(player);
         inventory.clear();
         copies.forEach(inventory::setStack);
 
@@ -112,6 +119,19 @@ public final class DreamSnapshot {
             }
         });
 
+        // Выпитое и брошенное во сне списывается с настоящих вещей.
+        for (int slot : snapshot.getIntArray("Spent")) {
+            if (slot < 0 || slot >= inventory.size()) {
+                continue;
+            }
+            ItemStack original = inventory.getStack(slot);
+            if (original.getItem() instanceof PotionItem) {
+                inventory.setStack(slot, new ItemStack(Items.GLASS_BOTTLE));
+            } else if (original.isOf(Items.MILK_BUCKET)) {
+                inventory.setStack(slot, new ItemStack(Items.BUCKET));
+            }
+        }
+
         player.totalExperience = snapshot.getInt("XpTotal");
         player.experienceProgress = snapshot.getFloat("XpProgress");
         player.setExperienceLevel(snapshot.getInt("XpLevel"));
@@ -129,6 +149,20 @@ public final class DreamSnapshot {
         player.setHealth(snapshot.getFloat("Health"));
         data.getSatchel().clear();
         data.setSnapshot(null);
+        data.setClarity(PlayerDreamData.MAX_CLARITY);
+        DreamState.sync(player);
+    }
+
+    /** Запоминает, что копия предмета израсходована. Вызывать до расхода. */
+    public static void markSpent(ServerPlayerEntity player, ItemStack stack) {
+        NbtCompound snapshot = DreamState.get(player).getSnapshot();
+        if (snapshot == null || player.getAbilities().creativeMode || !isCopy(stack)) {
+            return;
+        }
+        int[] spent = snapshot.getIntArray("Spent");
+        int[] updated = Arrays.copyOf(spent, spent.length + 1);
+        updated[spent.length] = stack.getNbt().getInt(COPY_TAG);
+        snapshot.putIntArray("Spent", updated);
     }
 
     /** Копия снаряжения, выданная на время сна. */

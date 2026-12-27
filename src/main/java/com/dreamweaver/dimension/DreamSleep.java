@@ -1,6 +1,7 @@
 package com.dreamweaver.dimension;
 
 import com.dreamweaver.core.DreamBlocks;
+import com.dreamweaver.core.DreamEffects;
 import com.dreamweaver.core.DreamTags;
 import com.dreamweaver.state.DreamState;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -10,6 +11,7 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.structure.StructureStart;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
@@ -37,7 +39,15 @@ final class DreamSleep {
             DreamState.get(player).setRestNights(DreamState.nightsWithoutSleep(player));
             return;
         }
-        if (player.getSleepTimer() != FALL_AT_TICK || player.getWorld().getRegistryKey() != World.OVERWORLD) {
+        if (player.getWorld().getRegistryKey() != World.OVERWORLD) {
+            return;
+        }
+        // Выспался (ванильные 100 тиков): пробуем снять Искажение.
+        if (player.getSleepTimer() >= 100) {
+            cure(player, (ServerWorld) player.getWorld());
+            return;
+        }
+        if (player.getSleepTimer() != FALL_AT_TICK) {
             return;
         }
         BlockPos bed = player.getSleepingPosition().orElse(null);
@@ -51,13 +61,28 @@ final class DreamSleep {
     }
 
     private static boolean shouldFall(ServerPlayerEntity player, ServerWorld world, BlockPos bed) {
-        boolean caught = BlockPos.stream(bed.add(-1, 1, -1), bed.add(1, 4, 1))
-                .anyMatch(pos -> world.getBlockState(pos).isOf(DreamBlocks.DREAM_CATCHER));
-        if (caught) {
+        if (hasCatcher(world, bed)) {
             return false;
         }
         int threshold = world.getLightLevel(LightType.BLOCK, bed) >= 8 ? TIRED_NIGHTS_LIT : TIRED_NIGHTS_DARK;
         return DreamState.get(player).getRestNights() >= threshold || isNearRift(world, bed);
+    }
+
+    private static boolean hasCatcher(ServerWorld world, BlockPos bed) {
+        return BlockPos.stream(bed.add(-1, 1, -1), bed.add(1, 4, 1))
+                .anyMatch(pos -> world.getBlockState(pos).isOf(DreamBlocks.DREAM_CATCHER));
+    }
+
+    /** Сон в освещённой комнате под Ловцом снов снимает Искажение. */
+    private static void cure(ServerPlayerEntity player, ServerWorld world) {
+        BlockPos bed = player.getSleepingPosition().orElse(null);
+        if (bed == null || !player.hasStatusEffect(DreamEffects.DISTORTION)
+                || world.getLightLevel(LightType.BLOCK, bed) < 8 || !hasCatcher(world, bed)) {
+            return;
+        }
+        player.removeStatusEffect(DreamEffects.DISTORTION);
+        player.removeStatusEffect(StatusEffects.WEAKNESS);
+        player.sendMessage(Text.translatable("message.dreamweaver.cured"), true);
     }
 
     private static boolean isNearRift(ServerWorld world, BlockPos pos) {
