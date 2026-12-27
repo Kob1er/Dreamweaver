@@ -30,6 +30,7 @@ public final class DreamweaverClient implements ClientModInitializer {
 
         DreamHud.register();
         DreamFeedback.register();
+        DreamDirector.register();
 
         Dreamweaver.LOGGER.info("Dreamweaver client initialized");
     }

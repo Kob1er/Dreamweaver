@@ -6,7 +6,7 @@
     "fog_color": 788496,
     "sky_color": 788496,
     "water_color": 1837604,
-    "water_fog_color": 655880,
+    "water_fog_color": 2361368,
     "grass_color": 4866640,
     "foliage_color": 3812930,
     "particle": {
@@ -15,16 +15,16 @@
       },
       "probability": 0.008
     },
-    "ambient_sound": "minecraft:ambient.soul_sand_valley.loop",
+    "ambient_sound": "dreamweaver:ambient.woods",
     "mood_sound": {
-      "sound": "minecraft:ambient.cave",
+      "sound": "dreamweaver:ambient.mood",
       "tick_delay": 2000,
       "block_search_extent": 8,
       "offset": 2.0
     },
     "additions_sound": {
-      "sound": "minecraft:ambient.warped_forest.additions",
-      "tick_chance": 0.006
+      "sound": "dreamweaver:ambient.additions",
+      "tick_chance": 0.0025
     }
   },
   "spawners": {},

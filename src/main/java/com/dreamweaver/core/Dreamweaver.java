@@ -28,6 +28,7 @@ public final class Dreamweaver implements ModInitializer {
         DreamBlocks.init();
         DreamItems.init();
         DreamEffects.init();
+        DreamSounds.init();
         DreamState.register();
         DreamCommands.register();
         DreamDimension.register();

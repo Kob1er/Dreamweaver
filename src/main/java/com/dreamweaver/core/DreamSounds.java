@@ -1,0 +1,40 @@
+package com.dreamweaver.core;
+
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.Identifier;
+
+/** Звуки мода. Эмбиент биомов подключается по тем же именам прямо из JSON биомов. */
+public final class DreamSounds {
+    public static final SoundEvent WHISPER = register("whisper");
+    public static final SoundEvent KNOCK = register("knock");
+    public static final SoundEvent BELL_FAR = register("bell_far");
+    public static final SoundEvent RISER = register("riser");
+    public static final SoundEvent STEP = register("step");
+    public static final SoundEvent CREAK = register("creak");
+    public static final SoundEvent UPFLOW = register("upflow");
+    public static final SoundEvent FAKE_HISS = register("fake.hiss");
+    public static final SoundEvent FAKE_GLASS = register("fake.glass");
+    public static final SoundEvent FAKE_MOAN = register("fake.moan");
+
+    static {
+        for (String biome : new String[] {"plains", "woods", "peaks", "sea"}) {
+            register("ambient." + biome);
+        }
+        register("ambient.additions");
+        register("ambient.mood");
+    }
+
+    /** Вызов загружает класс и выполняет регистрацию. */
+    public static void init() {
+    }
+
+    private static SoundEvent register(String name) {
+        Identifier id = Dreamweaver.id(name);
+        return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
+    }
+
+    private DreamSounds() {
+    }
+}

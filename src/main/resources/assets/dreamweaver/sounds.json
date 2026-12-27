@@ -1,0 +1,116 @@
+{
+  "ambient.plains": {
+    "sounds": [
+      {
+        "name": "dreamweaver:ambient/plains",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.woods": {
+    "sounds": [
+      {
+        "name": "dreamweaver:ambient/woods",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.peaks": {
+    "sounds": [
+      {
+        "name": "dreamweaver:ambient/peaks",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.sea": {
+    "sounds": [
+      {
+        "name": "dreamweaver:ambient/sea",
+        "stream": true
+      }
+    ]
+  },
+  "ambient.additions": {
+    "sounds": [
+      "dreamweaver:bell_reverse",
+      "dreamweaver:door_reverse",
+      "dreamweaver:breath",
+      "dreamweaver:creak"
+    ],
+    "subtitle": "subtitles.dreamweaver.additions"
+  },
+  "ambient.mood": {
+    "sounds": [
+      "dreamweaver:whisper1",
+      "dreamweaver:whisper2",
+      "dreamweaver:breath"
+    ],
+    "subtitle": "subtitles.dreamweaver.whisper"
+  },
+  "whisper": {
+    "sounds": [
+      "dreamweaver:whisper1",
+      "dreamweaver:whisper2",
+      "dreamweaver:whisper3",
+      "dreamweaver:whisper4"
+    ],
+    "subtitle": "subtitles.dreamweaver.whisper"
+  },
+  "knock": {
+    "sounds": [
+      "dreamweaver:knock"
+    ],
+    "subtitle": "subtitles.dreamweaver.knock"
+  },
+  "bell_far": {
+    "sounds": [
+      "dreamweaver:bell_far"
+    ],
+    "subtitle": "subtitles.dreamweaver.bell"
+  },
+  "riser": {
+    "sounds": [
+      "dreamweaver:riser"
+    ],
+    "subtitle": "subtitles.dreamweaver.riser"
+  },
+  "step": {
+    "sounds": [
+      "dreamweaver:step1",
+      "dreamweaver:step2",
+      "dreamweaver:step3"
+    ],
+    "subtitle": "subtitles.dreamweaver.step"
+  },
+  "creak": {
+    "sounds": [
+      "dreamweaver:creak"
+    ],
+    "subtitle": "subtitles.dreamweaver.creak"
+  },
+  "upflow": {
+    "sounds": [
+      "dreamweaver:upflow"
+    ],
+    "subtitle": "subtitles.dreamweaver.upflow"
+  },
+  "fake.hiss": {
+    "sounds": [
+      "dreamweaver:fake_hiss"
+    ],
+    "subtitle": "subtitles.dreamweaver.hiss"
+  },
+  "fake.glass": {
+    "sounds": [
+      "dreamweaver:fake_glass"
+    ],
+    "subtitle": "subtitles.dreamweaver.glass"
+  },
+  "fake.moan": {
+    "sounds": [
+      "dreamweaver:fake_moan"
+    ],
+    "subtitle": "subtitles.dreamweaver.moan"
+  }
+}
