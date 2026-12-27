@@ -1,5 +1,8 @@
 package com.dreamweaver.core;
 
+import com.dreamweaver.dimension.DreamAltarBlock;
+import com.dreamweaver.dimension.DreamCatcherBlock;
+import com.dreamweaver.dimension.DreamEchoBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
@@ -31,6 +34,35 @@ public final class DreamBlocks {
             .mapColor(MapColor.PURPLE)
             .strength(0.2f)
             .sounds(BlockSoundGroup.GRASS)));
+
+    public static final Block SHARD_ORE = register("shard_ore", new Block(AbstractBlock.Settings.create()
+            .mapColor(MapColor.PURPLE)
+            .strength(3.0f)
+            .requiresTool()
+            .luminance(state -> 4)
+            .sounds(BlockSoundGroup.DEEPSLATE)));
+
+    public static final Block DREAM_ALTAR = register("dream_altar", new DreamAltarBlock(AbstractBlock.Settings.create()
+            .mapColor(MapColor.PURPLE)
+            .strength(3.0f, 6.0f)
+            .luminance(state -> state.get(DreamAltarBlock.CHARGES) * 3)
+            .sounds(BlockSoundGroup.AMETHYST_BLOCK)));
+
+    public static final Block DREAM_CATCHER = register("dream_catcher", new DreamCatcherBlock(AbstractBlock.Settings.create()
+            .mapColor(MapColor.BROWN)
+            .breakInstantly()
+            .noCollision()
+            .nonOpaque()
+            .sounds(BlockSoundGroup.WOOL)));
+
+    /** Без предмета: появляется только во сне и не ломается. */
+    public static final Block DREAM_ECHO = Registry.register(Registries.BLOCK, Dreamweaver.id("dream_echo"),
+            new DreamEchoBlock(AbstractBlock.Settings.create()
+                    .mapColor(MapColor.PURPLE)
+                    .strength(-1.0f, 3600000.0f)
+                    .dropsNothing()
+                    .luminance(state -> 12)
+                    .sounds(BlockSoundGroup.AMETHYST_BLOCK)));
 
     private static Block register(String name, Block block) {
         Registry.register(Registries.BLOCK, Dreamweaver.id(name), block);

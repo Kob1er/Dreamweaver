@@ -4,5 +4,14 @@
   "block.dreamweaver.dream_slate": "Сонный сланец",
   "block.dreamweaver.ash_moss": "Пепельный мох",
   "block.dreamweaver.dream_log": "Бледный ствол",
-  "block.dreamweaver.dream_leaves": "Сонная листва"
+  "block.dreamweaver.dream_leaves": "Сонная листва",
+  "block.dreamweaver.dream_altar": "Алтарь дрёмы",
+  "block.dreamweaver.dream_catcher": "Ловец снов",
+  "block.dreamweaver.shard_ore": "Осколочная жила",
+  "block.dreamweaver.dream_echo": "Отголосок алтаря",
+  "item.dreamweaver.dream_satchel": "Котомка сна",
+  "effect.dreamweaver.distortion": "Искажение",
+  "message.dreamweaver.arrived": "Отголосок алтаря под ногами: %s %s %s. Нажмите на него, чтобы проснуться.",
+  "message.dreamweaver.altar_empty": "Алтарь пуст: нужен аметист или Осколок сна",
+  "message.dreamweaver.altar_wrong_world": "Алтарь работает только в обычном мире"
 }

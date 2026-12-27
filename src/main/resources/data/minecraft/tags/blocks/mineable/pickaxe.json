@@ -1,1 +1,8 @@
-{ "replace": false, "values": ["dreamweaver:dream_slate"] }
+{
+  "replace": false,
+  "values": [
+    "dreamweaver:dream_slate",
+    "dreamweaver:shard_ore",
+    "dreamweaver:dream_altar"
+  ]
+}

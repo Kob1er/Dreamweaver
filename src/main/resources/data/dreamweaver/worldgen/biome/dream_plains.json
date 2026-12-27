@@ -49,6 +49,7 @@
     [],
     [
       "dreamweaver:reshape",
+      "dreamweaver:shard_ore",
       "dreamweaver:floating_island",
       "dreamweaver:inverted_tree_sparse"
     ]

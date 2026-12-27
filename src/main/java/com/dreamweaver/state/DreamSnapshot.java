@@ -1,5 +1,6 @@
 package com.dreamweaver.state;
 
+import com.dreamweaver.core.DreamItems;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.BlockItem;
@@ -63,6 +64,14 @@ public final class DreamSnapshot {
         data.setSnapshot(snapshot);
         inventory.clear();
         copies.forEach(inventory::setStack);
+
+        data.getSatchel().clear();
+        ItemStack satchel = new ItemStack(DreamItems.DREAM_SATCHEL);
+        if (inventory.getStack(8).isEmpty()) {
+            inventory.setStack(8, satchel);
+        } else {
+            inventory.insertStack(satchel);
+        }
     }
 
     /** Удаляет инвентарь сна и возвращает замороженное состояние. */
@@ -118,7 +127,14 @@ public final class DreamSnapshot {
             }
         }
         player.setHealth(snapshot.getFloat("Health"));
+        data.getSatchel().clear();
         data.setSnapshot(null);
+    }
+
+    /** Копия снаряжения, выданная на время сна. */
+    public static boolean isCopy(ItemStack stack) {
+        NbtCompound tag = stack.getNbt();
+        return tag != null && tag.contains(COPY_TAG, NbtElement.INT_TYPE);
     }
 
     private DreamSnapshot() {

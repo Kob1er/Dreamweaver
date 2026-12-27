@@ -4,5 +4,14 @@
   "block.dreamweaver.dream_slate": "Dream Slate",
   "block.dreamweaver.ash_moss": "Ash Moss",
   "block.dreamweaver.dream_log": "Pale Log",
-  "block.dreamweaver.dream_leaves": "Dream Leaves"
+  "block.dreamweaver.dream_leaves": "Dream Leaves",
+  "block.dreamweaver.dream_altar": "Altar of Slumber",
+  "block.dreamweaver.dream_catcher": "Dream Catcher",
+  "block.dreamweaver.shard_ore": "Shard Ore",
+  "block.dreamweaver.dream_echo": "Altar Echo",
+  "item.dreamweaver.dream_satchel": "Dream Satchel",
+  "effect.dreamweaver.distortion": "Distortion",
+  "message.dreamweaver.arrived": "An altar echo lies under your feet: %s %s %s. Use it to wake up.",
+  "message.dreamweaver.altar_empty": "The altar is empty: it needs amethyst or a Dream Shard",
+  "message.dreamweaver.altar_wrong_world": "The altar only works in the Overworld"
 }

@@ -1,6 +1,9 @@
 package com.dreamweaver.dimension;
 
 import com.dreamweaver.core.DreamBlocks;
+import com.dreamweaver.core.DreamEffects;
+import com.dreamweaver.core.DreamItems;
+import com.dreamweaver.core.DreamTags;
 import com.dreamweaver.state.DreamSnapshot;
 import com.dreamweaver.state.DreamState;
 import com.dreamweaver.state.PlayerDreamData;
@@ -12,21 +15,27 @@ import net.minecraft.block.BedBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.RespawnAnchorBlock;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /** Вход в сон, выход из него и защита от утечки вещей. */
 public final class DreamTravel {
     /** Возвращает false, если войти нельзя: игрок не в обычном мире или измерение не загружено. */
-    public static boolean enter(ServerPlayerEntity player) {
+    public static boolean enter(ServerPlayerEntity player, BlockPos altar) {
         ServerWorld dream = player.getServer().getWorld(DreamDimension.WORLD);
         if (dream == null || player.getWorld().getRegistryKey() != World.OVERWORLD) {
             return false;
@@ -36,13 +45,17 @@ public final class DreamTravel {
         player.stopRiding();
         BlockPos arrival = findArrival(dream, player.getBlockPos());
         DreamSnapshot.enter(player);
+        DreamState.get(player).setAltarPos(altar);
+        dream.setBlockState(arrival.down(), DreamBlocks.DREAM_ECHO.getDefaultState());
         player.fallDistance = 0.0f;
         player.teleport(dream, arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5,
                 player.getYaw(), player.getPitch());
+        player.sendMessage(Text.translatable("message.dreamweaver.arrived",
+                arrival.getX(), arrival.getY() - 1, arrival.getZ()), false);
         return true;
     }
 
-    public static void exit(ServerPlayerEntity player) {
+    public static void exit(ServerPlayerEntity player, PlayerDreamData.Wake wake) {
         MinecraftServer server = player.getServer();
         ReturnPoint point = DreamState.get(player).getReturnPoint();
         ServerWorld target = point == null ? null : server.getWorld(point.dimension());
@@ -58,11 +71,36 @@ public final class DreamTravel {
             pitch = point.pitch();
         }
         player.stopRiding();
+        PlayerDreamData data = DreamState.get(player);
+        List<ItemStack> loot = wake == PlayerDreamData.Wake.SOFT && data.isFrozen()
+                ? collectLoot(data.getSatchel())
+                : List.of();
+        BlockPos altar = data.getAltarPos();
+        data.setAltarPos(null);
         DreamSnapshot.restore(player);
         player.fallDistance = 0.0f;
         player.setFireTicks(0);
         player.setVelocity(Vec3d.ZERO);
         player.teleport(target, pos.x, pos.y, pos.z, yaw, pitch);
+        loot.forEach(player.getInventory()::offerOrDrop);
+
+        // Жёсткое пробуждение без уцелевшего алтаря оставляет Искажение.
+        if (wake == PlayerDreamData.Wake.HARD
+                && (altar == null || !server.getOverworld().getBlockState(altar).isOf(DreamBlocks.DREAM_ALTAR))) {
+            player.addStatusEffect(new StatusEffectInstance(DreamEffects.DISTORTION, 2400, 0));
+            player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 2400, 0));
+        }
+    }
+
+    private static List<ItemStack> collectLoot(SimpleInventory satchel) {
+        List<ItemStack> loot = new ArrayList<>();
+        for (int slot = 0; slot < satchel.size(); slot++) {
+            ItemStack stack = satchel.getStack(slot);
+            if (stack.isIn(DreamTags.CAN_EXIT) && !DreamSnapshot.isCopy(stack)) {
+                loot.add(stack.copy());
+            }
+        }
+        return loot;
     }
 
     static void register() {
@@ -74,7 +112,7 @@ public final class DreamTravel {
         ServerLivingEntityEvents.ALLOW_DEATH.register((entity, source, amount) -> {
             if (entity instanceof ServerPlayerEntity player && DreamDimension.isDream(player.getWorld())) {
                 player.setHealth(player.getMaxHealth());
-                DreamState.get(player).requestWake();
+                DreamState.get(player).requestWake(PlayerDreamData.Wake.HARD);
                 return false;
             }
             return true;
@@ -97,10 +135,18 @@ public final class DreamTravel {
         }
         PlayerDreamData data = DreamState.get(player);
         boolean dreaming = DreamDimension.isDream(player.getWorld());
-        if (data.consumeWakeRequest() && dreaming) {
-            exit(player);
+        PlayerDreamData.Wake wake = data.consumeWake();
+        if (wake != null && dreaming) {
+            exit(player, wake);
         } else if (dreaming) {
             DreamSnapshot.enter(player);
+            // Котомку, убранную в саму себя, возвращаем в инвентарь.
+            SimpleInventory satchel = data.getSatchel();
+            for (int slot = 0; slot < satchel.size(); slot++) {
+                if (satchel.getStack(slot).isOf(DreamItems.DREAM_SATCHEL)) {
+                    player.getInventory().offerOrDrop(satchel.removeStack(slot));
+                }
+            }
         } else {
             DreamSnapshot.restore(player);
         }

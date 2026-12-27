@@ -23,6 +23,7 @@ public final class DreamDimension {
                 new FloatingIslandFeature(DefaultFeatureConfig.CODEC));
         Registry.register(Registries.FEATURE, Dreamweaver.id("inverted_tree"),
                 new InvertedTreeFeature(DefaultFeatureConfig.CODEC));
+        DreamSleep.register();
         DreamTravel.register();
         DreamDimensionCommands.register();
     }

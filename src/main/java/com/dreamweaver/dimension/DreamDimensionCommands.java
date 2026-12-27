@@ -1,5 +1,6 @@
 package com.dreamweaver.dimension;
 
+import com.dreamweaver.state.PlayerDreamData;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -21,7 +22,7 @@ final class DreamDimensionCommands {
 
     private static int enter(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
         ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
-        if (!DreamTravel.enter(player)) {
+        if (!DreamTravel.enter(player, null)) {
             context.getSource().sendError(Text.literal("Войти в сон можно только из обычного мира"));
             return 0;
         }
@@ -34,7 +35,7 @@ final class DreamDimensionCommands {
             context.getSource().sendError(Text.literal("Вы не во сне"));
             return 0;
         }
-        DreamTravel.exit(player);
+        DreamTravel.exit(player, PlayerDreamData.Wake.SOFT);
         return 1;
     }
 

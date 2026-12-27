@@ -1,5 +1,6 @@
 package com.dreamweaver.core;
 
+import com.dreamweaver.dimension.DreamSatchelItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -12,6 +13,9 @@ public final class DreamItems {
     public static final Item DREAM_SHARD = Registry.register(
             Registries.ITEM, Dreamweaver.id("dream_shard"), new Item(new Item.Settings()));
 
+    public static final Item DREAM_SATCHEL = Registry.register(Registries.ITEM, Dreamweaver.id("dream_satchel"),
+            new DreamSatchelItem(new Item.Settings().maxCount(1)));
+
     public static final ItemGroup GROUP = Registry.register(
             Registries.ITEM_GROUP, Dreamweaver.id("main"), FabricItemGroup.builder()
                     .icon(() -> new ItemStack(DREAM_SHARD))
@@ -22,6 +26,9 @@ public final class DreamItems {
                         entries.add(DreamBlocks.ASH_MOSS);
                         entries.add(DreamBlocks.DREAM_LOG);
                         entries.add(DreamBlocks.DREAM_LEAVES);
+                        entries.add(DreamBlocks.SHARD_ORE);
+                        entries.add(DreamBlocks.DREAM_ALTAR);
+                        entries.add(DreamBlocks.DREAM_CATCHER);
                     })
                     .build());
 

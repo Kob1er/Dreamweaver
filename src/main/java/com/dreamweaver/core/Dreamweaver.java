@@ -25,6 +25,7 @@ public final class Dreamweaver implements ModInitializer {
     public void onInitialize() {
         DreamBlocks.init();
         DreamItems.init();
+        DreamEffects.init();
         DreamState.register();
         DreamCommands.register();
         DreamDimension.register();
@@ -38,6 +39,11 @@ public final class Dreamweaver implements ModInitializer {
                     throw new IllegalStateException("ServerPlayerEntity mixin is not applied");
                 }
                 checkDreamWorld(server.getWorld(DreamDimension.WORLD));
+                for (String recipe : new String[] {"dream_altar", "dream_catcher"}) {
+                    if (server.getRecipeManager().get(id(recipe)).isEmpty()) {
+                        throw new IllegalStateException("Recipe is not loaded: " + recipe);
+                    }
+                }
                 LOGGER.info("Dreamweaver smoke test passed");
                 server.stop(false);
             });

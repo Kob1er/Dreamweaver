@@ -1,7 +1,13 @@
 package com.dreamweaver.state;
 
+import com.dreamweaver.dimension.DreamDimension;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.inventory.SimpleInventory;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.MathHelper;
 
 /** Серверное состояние игрока. Хранится в его NBT. */
@@ -12,7 +18,44 @@ public final class PlayerDreamData {
     private float clarity = MAX_CLARITY;
     private ReturnPoint returnPoint;
     private NbtCompound snapshot;
-    private boolean wakeRequested;
+    private Wake pendingWake;
+    private BlockPos altarPos;
+    private int restNights;
+    private final SimpleInventory satchel = new SimpleInventory(9) {
+        @Override
+        public boolean canPlayerUse(PlayerEntity player) {
+            return DreamDimension.isDream(player.getWorld());
+        }
+    };
+
+    /** SOFT сохраняет добычу, HARD (смерть) нет. */
+    public enum Wake { SOFT, HARD }
+
+    public SimpleInventory getSatchel() {
+        return satchel;
+    }
+
+    /** Алтарь, через который вошли в сон; null для кровати и команды. */
+    public BlockPos getAltarPos() {
+        return altarPos;
+    }
+
+    public void setAltarPos(BlockPos pos) {
+        altarPos = pos;
+    }
+
+    public int getRestNights() {
+        return restNights;
+    }
+
+    public void setRestNights(int nights) {
+        restNights = nights;
+    }
+
+    /** Реальный инвентарь заморожен, то есть игрок во сне. */
+    public boolean isFrozen() {
+        return snapshot != null;
+    }
 
     public float getClarity() {
         return clarity;
@@ -40,20 +83,27 @@ public final class PlayerDreamData {
         snapshot = value;
     }
 
-    public void requestWake() {
-        wakeRequested = true;
+    public void requestWake(Wake wake) {
+        // Смерть в том же тике важнее обычного пробуждения.
+        if (pendingWake != Wake.HARD) {
+            pendingWake = wake;
+        }
     }
 
-    public boolean consumeWakeRequest() {
-        boolean requested = wakeRequested;
-        wakeRequested = false;
-        return requested;
+    public Wake consumeWake() {
+        Wake wake = pendingWake;
+        pendingWake = null;
+        return wake;
     }
 
     public void copyFrom(PlayerDreamData other) {
         clarity = other.clarity;
         returnPoint = other.returnPoint;
         snapshot = other.snapshot == null ? null : other.snapshot.copy();
+        altarPos = other.altarPos;
+        for (int slot = 0; slot < satchel.size(); slot++) {
+            satchel.setStack(slot, other.satchel.getStack(slot).copy());
+        }
     }
 
     public void writeNbt(NbtCompound root) {
@@ -65,6 +115,19 @@ public final class PlayerDreamData {
         if (snapshot != null) {
             nbt.put("Snapshot", snapshot.copy());
         }
+        if (altarPos != null) {
+            nbt.putLong("Altar", altarPos.asLong());
+        }
+        NbtList items = new NbtList();
+        for (int slot = 0; slot < satchel.size(); slot++) {
+            ItemStack stack = satchel.getStack(slot);
+            if (!stack.isEmpty()) {
+                NbtCompound item = stack.writeNbt(new NbtCompound());
+                item.putInt("Slot", slot);
+                items.add(item);
+            }
+        }
+        nbt.put("Satchel", items);
         root.put(KEY, nbt);
     }
 
@@ -80,5 +143,15 @@ public final class PlayerDreamData {
                 ? ReturnPoint.fromNbt(nbt.getCompound("Return"))
                 : null;
         snapshot = nbt.contains("Snapshot", NbtElement.COMPOUND_TYPE) ? nbt.getCompound("Snapshot") : null;
+        altarPos = nbt.contains("Altar", NbtElement.LONG_TYPE) ? BlockPos.fromLong(nbt.getLong("Altar")) : null;
+        satchel.clear();
+        NbtList items = nbt.getList("Satchel", NbtElement.COMPOUND_TYPE);
+        for (int i = 0; i < items.size(); i++) {
+            NbtCompound item = items.getCompound(i);
+            int slot = item.getInt("Slot");
+            if (slot >= 0 && slot < satchel.size()) {
+                satchel.setStack(slot, ItemStack.fromNbt(item));
+            }
+        }
     }
 }
