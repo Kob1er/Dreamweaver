@@ -20,6 +20,8 @@ public final class DreamItems {
                         entries.add(DREAM_SHARD);
                         entries.add(DreamBlocks.DREAM_SLATE);
                         entries.add(DreamBlocks.ASH_MOSS);
+                        entries.add(DreamBlocks.DREAM_LOG);
+                        entries.add(DreamBlocks.DREAM_LEAVES);
                     })
                     .build());
 

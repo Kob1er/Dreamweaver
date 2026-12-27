@@ -1,12 +1,15 @@
 package com.dreamweaver.core;
 
+import com.dreamweaver.dimension.DreamDimension;
 import com.dreamweaver.state.DreamCommands;
 import com.dreamweaver.state.DreamDataHolder;
 import com.dreamweaver.state.DreamState;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -24,6 +27,7 @@ public final class Dreamweaver implements ModInitializer {
         DreamItems.init();
         DreamState.register();
         DreamCommands.register();
+        DreamDimension.register();
         LOGGER.info("Dreamweaver initialized");
 
         // Только для CI (задача runSmokeServer).
@@ -33,9 +37,24 @@ public final class Dreamweaver implements ModInitializer {
                 if (!DreamDataHolder.class.isAssignableFrom(ServerPlayerEntity.class)) {
                     throw new IllegalStateException("ServerPlayerEntity mixin is not applied");
                 }
+                checkDreamWorld(server.getWorld(DreamDimension.WORLD));
                 LOGGER.info("Dreamweaver smoke test passed");
                 server.stop(false);
             });
         }
+    }
+
+    /** Генерирует чанк сна целиком: проверяет JSON, биомы и фичи. */
+    private static void checkDreamWorld(ServerWorld dream) {
+        if (dream == null) {
+            throw new IllegalStateException("Dream dimension is missing");
+        }
+        dream.getChunk(0, 0);
+        for (int y = dream.getBottomY(); y < dream.getTopY(); y++) {
+            if (dream.getBlockState(new BlockPos(8, y, 8)).isOf(DreamBlocks.DREAM_SLATE)) {
+                return;
+            }
+        }
+        throw new IllegalStateException("Dream terrain is not reshaped");
     }
 }

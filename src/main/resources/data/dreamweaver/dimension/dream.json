@@ -1,0 +1,18 @@
+{
+  "type": "dreamweaver:dream",
+  "generator": {
+    "type": "minecraft:noise",
+    "settings": "minecraft:overworld",
+    "biome_source": {
+      "type": "dreamweaver:dream",
+      "parent": {
+        "type": "minecraft:multi_noise",
+        "preset": "minecraft:overworld"
+      },
+      "plains": "dreamweaver:dream_plains",
+      "woods": "dreamweaver:dream_woods",
+      "peaks": "dreamweaver:dream_peaks",
+      "sea": "dreamweaver:dream_sea"
+    }
+  }
+}

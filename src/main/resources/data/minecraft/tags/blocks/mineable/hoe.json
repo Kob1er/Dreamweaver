@@ -1,1 +1,7 @@
-{ "replace": false, "values": ["dreamweaver:ash_moss"] }
+{
+  "replace": false,
+  "values": [
+    "dreamweaver:ash_moss",
+    "dreamweaver:dream_leaves"
+  ]
+}

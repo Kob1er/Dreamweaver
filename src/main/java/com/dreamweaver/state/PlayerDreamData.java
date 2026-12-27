@@ -11,6 +11,8 @@ public final class PlayerDreamData {
 
     private float clarity = MAX_CLARITY;
     private ReturnPoint returnPoint;
+    private NbtCompound snapshot;
+    private boolean wakeRequested;
 
     public float getClarity() {
         return clarity;
@@ -29,9 +31,29 @@ public final class PlayerDreamData {
         returnPoint = point;
     }
 
+    /** Замороженное реальное состояние; null, если игрок не во сне. */
+    NbtCompound getSnapshot() {
+        return snapshot;
+    }
+
+    void setSnapshot(NbtCompound value) {
+        snapshot = value;
+    }
+
+    public void requestWake() {
+        wakeRequested = true;
+    }
+
+    public boolean consumeWakeRequest() {
+        boolean requested = wakeRequested;
+        wakeRequested = false;
+        return requested;
+    }
+
     public void copyFrom(PlayerDreamData other) {
         clarity = other.clarity;
         returnPoint = other.returnPoint;
+        snapshot = other.snapshot == null ? null : other.snapshot.copy();
     }
 
     public void writeNbt(NbtCompound root) {
@@ -39,6 +61,9 @@ public final class PlayerDreamData {
         nbt.putFloat("Clarity", clarity);
         if (returnPoint != null) {
             nbt.put("Return", returnPoint.toNbt());
+        }
+        if (snapshot != null) {
+            nbt.put("Snapshot", snapshot.copy());
         }
         root.put(KEY, nbt);
     }
@@ -54,5 +79,6 @@ public final class PlayerDreamData {
         returnPoint = nbt.contains("Return", NbtElement.COMPOUND_TYPE)
                 ? ReturnPoint.fromNbt(nbt.getCompound("Return"))
                 : null;
+        snapshot = nbt.contains("Snapshot", NbtElement.COMPOUND_TYPE) ? nbt.getCompound("Snapshot") : null;
     }
 }
