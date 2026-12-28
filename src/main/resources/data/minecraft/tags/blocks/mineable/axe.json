@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "dreamweaver:dream_log",
-    "dreamweaver:dream_eye"
+    "dreamweaver:dream_eye",
+    "dreamweaver:dream_root",
+    "dreamweaver:nightmare_root"
   ]
 }

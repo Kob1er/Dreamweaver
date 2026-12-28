@@ -28,5 +28,19 @@
   "subtitles.dreamweaver.upflow": "Поток шумит",
   "subtitles.dreamweaver.hiss": "Шипение",
   "subtitles.dreamweaver.glass": "Звон стекла",
-  "subtitles.dreamweaver.moan": "Стон"
+  "subtitles.dreamweaver.moan": "Стон",
+  "subtitles.dreamweaver.cracked_bell": "Треснувший колокол",
+  "subtitles.dreamweaver.hum": "Чужое бормотание",
+  "subtitles.dreamweaver.heartbeat": "Корень бьётся",
+  "subtitles.dreamweaver.scream": "Корень кричит",
+  "subtitles.dreamweaver.cleanse": "Проклятие спадает",
+  "block.dreamweaver.dream_root": "Корень сна",
+  "block.dreamweaver.nightmare_root": "Корень кошмара",
+  "title.dreamweaver.village_cursed": "Деревня не спит",
+  "title.dreamweaver.village_cursed.sub": "Что-то держит её по ту сторону сна",
+  "title.dreamweaver.village_freed": "Корень мёртв",
+  "title.dreamweaver.village_freed.sub": "Проснитесь и вернитесь в деревню",
+  "message.dreamweaver.village_refuses": "Он смотрит сквозь вас",
+  "message.dreamweaver.village_reward": "Под колоколом что-то лежит",
+  "message.dreamweaver.root_distance": "Где-то бьётся корень: %s бл."
 }

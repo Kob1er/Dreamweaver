@@ -2,7 +2,7 @@
   "required": true,
   "package": "com.dreamweaver.core.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["EntityMixin", "HungerManagerMixin", "MilkBucketItemMixin", "PotionItemMixin", "ServerPlayerEntityMixin", "ThrowablePotionItemMixin"],
+  "mixins": ["EntityMixin", "HungerManagerMixin", "MilkBucketItemMixin", "PotionItemMixin", "ServerPlayerEntityMixin", "ThrowablePotionItemMixin", "VillagerEntityMixin"],
   "injectors": {
     "defaultRequire": 1
   }

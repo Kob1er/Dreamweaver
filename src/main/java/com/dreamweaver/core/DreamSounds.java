@@ -18,6 +18,12 @@ public final class DreamSounds {
     public static final SoundEvent FAKE_GLASS = register("fake.glass");
     public static final SoundEvent FAKE_MOAN = register("fake.moan");
 
+    public static final SoundEvent VILLAGE_BELL = register("village.bell");
+    public static final SoundEvent VILLAGE_HUM = register("village.hum");
+    public static final SoundEvent ROOT_HEARTBEAT = register("root.heartbeat");
+    public static final SoundEvent ROOT_SCREAM = register("root.scream");
+    public static final SoundEvent CLEANSE = register("village.cleanse");
+
     static {
         for (String biome : new String[] {"plains", "woods", "peaks", "sea"}) {
             register("ambient." + biome);

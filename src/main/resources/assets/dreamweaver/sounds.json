@@ -36,7 +36,8 @@
       "dreamweaver:bell_reverse",
       "dreamweaver:door_reverse",
       "dreamweaver:breath",
-      "dreamweaver:creak"
+      "dreamweaver:creak",
+      "dreamweaver:creak2"
     ],
     "subtitle": "subtitles.dreamweaver.additions"
   },
@@ -59,7 +60,8 @@
   },
   "knock": {
     "sounds": [
-      "dreamweaver:knock"
+      "dreamweaver:knock",
+      "dreamweaver:knock2"
     ],
     "subtitle": "subtitles.dreamweaver.knock"
   },
@@ -85,7 +87,8 @@
   },
   "creak": {
     "sounds": [
-      "dreamweaver:creak"
+      "dreamweaver:creak",
+      "dreamweaver:creak2"
     ],
     "subtitle": "subtitles.dreamweaver.creak"
   },
@@ -112,5 +115,36 @@
       "dreamweaver:fake_moan"
     ],
     "subtitle": "subtitles.dreamweaver.moan"
+  },
+  "village.bell": {
+    "sounds": [
+      "dreamweaver:village_bell"
+    ],
+    "subtitle": "subtitles.dreamweaver.cracked_bell"
+  },
+  "village.hum": {
+    "sounds": [
+      "dreamweaver:village_hum1",
+      "dreamweaver:village_hum2"
+    ],
+    "subtitle": "subtitles.dreamweaver.hum"
+  },
+  "root.heartbeat": {
+    "sounds": [
+      "dreamweaver:root_heartbeat"
+    ],
+    "subtitle": "subtitles.dreamweaver.heartbeat"
+  },
+  "root.scream": {
+    "sounds": [
+      "dreamweaver:root_scream"
+    ],
+    "subtitle": "subtitles.dreamweaver.scream"
+  },
+  "village.cleanse": {
+    "sounds": [
+      "dreamweaver:cleanse"
+    ],
+    "subtitle": "subtitles.dreamweaver.cleanse"
   }
 }

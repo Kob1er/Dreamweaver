@@ -31,6 +31,8 @@ public final class DreamItems {
                         entries.add(DreamBlocks.DREAM_CATCHER);
                         entries.add(DreamBlocks.DREAM_EYE);
                         entries.add(DreamBlocks.DREAM_UPFLOW);
+                        entries.add(DreamBlocks.DREAM_ROOT);
+                        entries.add(DreamBlocks.NIGHTMARE_ROOT);
                     })
                     .build());
 

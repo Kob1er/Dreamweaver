@@ -25,6 +25,19 @@ public final class DreamState {
         ServerPlayNetworking.send(player, DreamNetworking.SYNC_STATE, buf);
     }
 
+    /** Дополнительная потеря Ясности; на нуле будит без добычи. */
+    public static void drainClarity(ServerPlayerEntity player, float amount) {
+        PlayerDreamData data = get(player);
+        if (!data.isFrozen() || player.isCreative() || player.isSpectator()) {
+            return;
+        }
+        data.setClarity(data.getClarity() - amount);
+        if (data.getClarity() <= 0.0f) {
+            data.requestWake(PlayerDreamData.Wake.COLLAPSE);
+        }
+        sync(player);
+    }
+
     public static void register() {
         DreamClarity.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.player));

@@ -71,6 +71,17 @@ public final class DreamBlocks {
             .luminance(state -> 3)
             .sounds(BlockSoundGroup.WET_GRASS)));
 
+    public static final Block DREAM_ROOT = register("dream_root", new PillarBlock(AbstractBlock.Settings.create()
+            .mapColor(MapColor.DARK_CRIMSON)
+            .strength(2.0f)
+            .sounds(BlockSoundGroup.WOOD)));
+
+    public static final Block NIGHTMARE_ROOT = register("nightmare_root", new Block(AbstractBlock.Settings.create()
+            .mapColor(MapColor.DARK_RED)
+            .strength(25.0f, 1200.0f)
+            .luminance(state -> 10)
+            .sounds(BlockSoundGroup.SCULK)));
+
     /** Без предмета: появляется только во сне и не ломается. */
     public static final Block DREAM_ECHO = Registry.register(Registries.BLOCK, Dreamweaver.id("dream_echo"),
             new DreamEchoBlock(AbstractBlock.Settings.create()

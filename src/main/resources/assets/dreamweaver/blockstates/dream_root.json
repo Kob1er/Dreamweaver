@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "dreamweaver:block/dream_root"
+    },
+    "axis=z": {
+      "model": "dreamweaver:block/dream_root",
+      "x": 90
+    },
+    "axis=x": {
+      "model": "dreamweaver:block/dream_root",
+      "x": 90,
+      "y": 90
+    }
+  }
+}

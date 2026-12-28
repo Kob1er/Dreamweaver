@@ -1,6 +1,7 @@
 package com.dreamweaver.core;
 
 import com.dreamweaver.dimension.DreamDimension;
+import com.dreamweaver.echo.Echo;
 import com.dreamweaver.state.DreamCommands;
 import com.dreamweaver.state.DreamDataHolder;
 import com.dreamweaver.state.DreamState;
@@ -32,6 +33,7 @@ public final class Dreamweaver implements ModInitializer {
         DreamState.register();
         DreamCommands.register();
         DreamDimension.register();
+        Echo.register();
         LOGGER.info("Dreamweaver initialized");
 
         // Только для CI (задача runSmokeServer).
@@ -43,6 +45,7 @@ public final class Dreamweaver implements ModInitializer {
                 }
                 checkDreamWorld(server.getWorld(DreamDimension.WORLD));
                 checkFeatures(server.getWorld(DreamDimension.WORLD));
+                Echo.selfTest(server);
                 for (String recipe : new String[] {"dream_altar", "dream_catcher"}) {
                     if (server.getRecipeManager().get(id(recipe)).isEmpty()) {
                         throw new IllegalStateException("Recipe is not loaded: " + recipe);

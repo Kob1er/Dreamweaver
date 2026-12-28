@@ -28,5 +28,19 @@
   "subtitles.dreamweaver.upflow": "Flow rushes",
   "subtitles.dreamweaver.hiss": "Hissing",
   "subtitles.dreamweaver.glass": "Glass",
-  "subtitles.dreamweaver.moan": "Moan"
+  "subtitles.dreamweaver.moan": "Moan",
+  "subtitles.dreamweaver.cracked_bell": "Cracked bell",
+  "subtitles.dreamweaver.hum": "Strange murmur",
+  "subtitles.dreamweaver.heartbeat": "Root beats",
+  "subtitles.dreamweaver.scream": "Root screams",
+  "subtitles.dreamweaver.cleanse": "Curse lifts",
+  "block.dreamweaver.dream_root": "Dream Root",
+  "block.dreamweaver.nightmare_root": "Nightmare Root",
+  "title.dreamweaver.village_cursed": "The village does not sleep",
+  "title.dreamweaver.village_cursed.sub": "Something holds it from beyond the dream",
+  "title.dreamweaver.village_freed": "The root is dead",
+  "title.dreamweaver.village_freed.sub": "Wake up and return to the village",
+  "message.dreamweaver.village_refuses": "He looks right through you",
+  "message.dreamweaver.village_reward": "Something lies beneath the bell",
+  "message.dreamweaver.root_distance": "A root is beating: %s blocks"
 }
