@@ -24,6 +24,13 @@ public final class DreamSounds {
     public static final SoundEvent ROOT_SCREAM = register("root.scream");
     public static final SoundEvent CLEANSE = register("village.cleanse");
 
+    public static final SoundEvent SOMNAMBULA_AMBIENT = register("somnambula.ambient");
+    public static final SoundEvent SOMNAMBULA_ALERT = register("somnambula.alert");
+    public static final SoundEvent SOMNAMBULA_SCREAM = register("somnambula.scream");
+    public static final SoundEvent SOMNAMBULA_STEP = register("somnambula.step");
+    public static final SoundEvent SOMNAMBULA_HURT = register("somnambula.hurt");
+    public static final SoundEvent SOMNAMBULA_DEATH = register("somnambula.death");
+
     static {
         for (String biome : new String[] {"plains", "woods", "peaks", "sea"}) {
             register("ambient." + biome);

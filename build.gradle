@@ -26,6 +26,19 @@ loom {
             server()
             runDir 'build/smoke'
             property 'dreamweaver.smokeTest', 'true'
+            // Иначе GeckoLib в среде разработки регистрирует свои демо-объекты.
+            property 'geckolib.disable_examples', 'true'
+        }
+    }
+}
+
+repositories {
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroup 'software.bernie.geckolib'
+            includeGroup 'com.eliotlash.mclib'
         }
     }
 }
@@ -35,6 +48,8 @@ dependencies {
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "software.bernie.geckolib:geckolib-fabric-${project.minecraft_version}:${project.geckolib_version}"
+    implementation "com.eliotlash.mclib:mclib:20"
 }
 
 processResources {

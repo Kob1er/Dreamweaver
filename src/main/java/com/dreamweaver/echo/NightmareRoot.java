@@ -3,6 +3,7 @@ package com.dreamweaver.echo;
 import com.dreamweaver.core.DreamBlocks;
 import com.dreamweaver.core.DreamSounds;
 import com.dreamweaver.dimension.DreamDimension;
+import com.dreamweaver.mobs.Noise;
 import com.dreamweaver.state.DreamState;
 import com.dreamweaver.state.Village;
 import com.dreamweaver.state.VillageState;
@@ -54,6 +55,7 @@ final class NightmareRoot {
                 serverPlayer.addStatusEffect(
                         new StatusEffectInstance(StatusEffects.DARKNESS, 80, 0, false, false, false));
                 DreamState.drainClarity(serverPlayer, 1.5f);
+                Noise.emit(serverPlayer.getServerWorld(), pos, 40, serverPlayer, 3.0f);
             }
             return ActionResult.PASS;
         });

@@ -27,8 +27,8 @@ Actions → нужный запуск → Artifacts → `dreamweaver-jar`.
 
 Сервер:
 - [ ] шаги Build и Smoke test зелёные;
-- [ ] на своём сервере с Fabric Loader и Fabric API в логе есть `Dreamweaver initialized`.
+- [ ] на своём сервере с Fabric Loader, Fabric API и GeckoLib 4.8 в логе есть `Dreamweaver initialized`.
 
 Клиент:
-- [ ] `./gradlew runClient` или jar вместе с Fabric API в `mods/`;
+- [ ] `./gradlew runClient` или jar вместе с Fabric API и GeckoLib 4.8 (Fabric 1.20.1) в `mods/`;
 - [ ] в логе есть `Dreamweaver client initialized`, игра доходит до меню.

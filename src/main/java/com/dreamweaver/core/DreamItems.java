@@ -1,5 +1,6 @@
 package com.dreamweaver.core;
 
+import com.dreamweaver.mobs.DreamMobs;
 import com.dreamweaver.dimension.DreamSatchelItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
@@ -33,6 +34,7 @@ public final class DreamItems {
                         entries.add(DreamBlocks.DREAM_UPFLOW);
                         entries.add(DreamBlocks.DREAM_ROOT);
                         entries.add(DreamBlocks.NIGHTMARE_ROOT);
+                        entries.add(DreamMobs.SOMNAMBULA_EGG);
                     })
                     .build());
 

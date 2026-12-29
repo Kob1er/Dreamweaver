@@ -146,5 +146,46 @@
       "dreamweaver:cleanse"
     ],
     "subtitle": "subtitles.dreamweaver.cleanse"
+  },
+  "somnambula.ambient": {
+    "subtitle": "subtitles.dreamweaver.somnambula_ambient",
+    "sounds": [
+      "dreamweaver:mob/somnambula_ambient1",
+      "dreamweaver:mob/somnambula_ambient2",
+      "dreamweaver:mob/somnambula_ambient3"
+    ]
+  },
+  "somnambula.alert": {
+    "subtitle": "subtitles.dreamweaver.somnambula_alert",
+    "sounds": [
+      "dreamweaver:mob/somnambula_alert"
+    ]
+  },
+  "somnambula.scream": {
+    "subtitle": "subtitles.dreamweaver.somnambula_scream",
+    "sounds": [
+      "dreamweaver:mob/somnambula_scream"
+    ]
+  },
+  "somnambula.step": {
+    "subtitle": "subtitles.dreamweaver.somnambula_step",
+    "sounds": [
+      "dreamweaver:mob/somnambula_step1",
+      "dreamweaver:mob/somnambula_step2",
+      "dreamweaver:mob/somnambula_step3"
+    ]
+  },
+  "somnambula.hurt": {
+    "subtitle": "subtitles.dreamweaver.somnambula_hurt",
+    "sounds": [
+      "dreamweaver:mob/somnambula_hurt1",
+      "dreamweaver:mob/somnambula_hurt2"
+    ]
+  },
+  "somnambula.death": {
+    "subtitle": "subtitles.dreamweaver.somnambula_death",
+    "sounds": [
+      "dreamweaver:mob/somnambula_death"
+    ]
   }
 }

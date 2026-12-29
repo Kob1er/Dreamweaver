@@ -42,5 +42,13 @@
   "title.dreamweaver.village_freed.sub": "Wake up and return to the village",
   "message.dreamweaver.village_refuses": "He looks right through you",
   "message.dreamweaver.village_reward": "Something lies beneath the bell",
-  "message.dreamweaver.root_distance": "A root is beating: %s blocks"
+  "message.dreamweaver.root_distance": "A root is beating: %s blocks",
+  "entity.dreamweaver.somnambula": "Somnambula",
+  "item.dreamweaver.somnambula_spawn_egg": "Somnambula Spawn Egg",
+  "subtitles.dreamweaver.somnambula_ambient": "Somnambula breathes in her sleep",
+  "subtitles.dreamweaver.somnambula_alert": "Somnambula listens",
+  "subtitles.dreamweaver.somnambula_scream": "Somnambula shrieks",
+  "subtitles.dreamweaver.somnambula_step": "Shuffling steps",
+  "subtitles.dreamweaver.somnambula_hurt": "Somnambula hurts",
+  "subtitles.dreamweaver.somnambula_death": "Somnambula goes still"
 }
