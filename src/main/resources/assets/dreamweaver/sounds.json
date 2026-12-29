@@ -187,5 +187,38 @@
     "sounds": [
       "dreamweaver:mob/somnambula_death"
     ]
+  },
+  "lik.move": {
+    "subtitle": "subtitles.dreamweaver.lik_move",
+    "sounds": [
+      "dreamweaver:mob/lik_move1",
+      "dreamweaver:mob/lik_move2",
+      "dreamweaver:mob/lik_move3"
+    ]
+  },
+  "lik.notice": {
+    "subtitle": "subtitles.dreamweaver.lik_notice",
+    "sounds": [
+      "dreamweaver:mob/lik_notice"
+    ]
+  },
+  "lik.strike": {
+    "subtitle": "subtitles.dreamweaver.lik_strike",
+    "sounds": [
+      "dreamweaver:mob/lik_strike"
+    ]
+  },
+  "lik.hurt": {
+    "subtitle": "subtitles.dreamweaver.lik_hurt",
+    "sounds": [
+      "dreamweaver:mob/lik_hurt1",
+      "dreamweaver:mob/lik_hurt2"
+    ]
+  },
+  "lik.death": {
+    "subtitle": "subtitles.dreamweaver.lik_death",
+    "sounds": [
+      "dreamweaver:mob/lik_death"
+    ]
   }
 }

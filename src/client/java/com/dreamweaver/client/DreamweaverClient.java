@@ -37,6 +37,9 @@ public final class DreamweaverClient implements ClientModInitializer {
 
         GeckoLib.initialize();
         EntityRendererRegistry.register(DreamMobs.SOMNAMBULA, SomnambulaRenderer::new);
+        EntityRendererRegistry.register(DreamMobs.LIK, LikRenderer::new);
+        LikPhantoms.register();
+        BlockRenderLayerMap.INSTANCE.putBlock(DreamBlocks.PALE_BLOOM, RenderLayer.getCutout());
 
         Dreamweaver.LOGGER.info("Dreamweaver client initialized");
     }

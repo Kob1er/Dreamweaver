@@ -26,8 +26,19 @@ public final class DreamMobs {
             Dreamweaver.id("somnambula_spawn_egg"),
             new SpawnEggItem(SOMNAMBULA, 0x2A2238, 0xC9BCAC, new Item.Settings()));
 
+    public static final EntityType<LikEntity> LIK = Registry.register(
+            Registries.ENTITY_TYPE, Dreamweaver.id("lik"),
+            EntityType.Builder.create(LikEntity::new, SpawnGroup.MONSTER)
+                    .setDimensions(0.6f, 2.8f)
+                    .maxTrackingRange(8)
+                    .build("lik"));
+
+    public static final Item LIK_EGG = Registry.register(Registries.ITEM, Dreamweaver.id("lik_spawn_egg"),
+            new SpawnEggItem(LIK, 0xD9D6D0, 0x2B2730, new Item.Settings()));
+
     public static void register() {
         FabricDefaultAttributeRegistry.register(SOMNAMBULA, SomnambulaEntity.createAttributes());
+        FabricDefaultAttributeRegistry.register(LIK, LikEntity.createAttributes());
         Noise.register();
         DreamSpawner.register();
     }
@@ -47,6 +58,17 @@ public final class DreamMobs {
         mob.discard();
         if (server.getLootManager().getLootTable(Dreamweaver.id("entities/somnambula")) == LootTable.EMPTY) {
             throw new IllegalStateException("Somnambula loot table is not loaded");
+        }
+        LikEntity lik = LIK.create(world);
+        if (lik == null || lik.getMaxHealth() < 39.0f) {
+            throw new IllegalStateException("Lik is not registered correctly");
+        }
+        lik.setStance(LikEntity.STRIKE_STANCE);
+        lik.discard();
+        for (String table : new String[] {"entities/lik", "blocks/pale_bloom"}) {
+            if (server.getLootManager().getLootTable(Dreamweaver.id(table)) == LootTable.EMPTY) {
+                throw new IllegalStateException("Loot table is not loaded: " + table);
+            }
         }
     }
 

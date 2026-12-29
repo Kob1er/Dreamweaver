@@ -22,6 +22,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
+import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -59,6 +60,8 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
     private int silence;
     private int listenTicks;
     private int attackCooldown;
+    private int lastNoiseAge = -100;
+    private float lastLoudness;
 
     public SomnambulaEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -104,7 +107,14 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
         if (source instanceof PlayerEntity player) {
             culprit = player;
         }
-        alarm = Math.min(alarm + loudness, CHASE_ALARM + 2.0f);
+        // Одно действие часто даёт несколько событий подряд: считаем только самое громкое.
+        boolean fresh = age - lastNoiseAge >= 8;
+        float added = fresh ? loudness : Math.max(0.0f, loudness - lastLoudness);
+        if (added > 0.0f) {
+            lastNoiseAge = age;
+            lastLoudness = loudness;
+            alarm = Math.min(alarm + added, CHASE_ALARM + 2.0f);
+        }
         if (getMode() == WANDER) {
             setMode(LISTEN);
             listenTicks = 30;
@@ -129,8 +139,12 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
                 continue;
             }
             Vec3d previous = positions.put(player.getUuid(), player.getPos());
+            UseAction action = player.getActiveItem().getUseAction();
+            boolean chewing = player.isUsingItem() && (action == UseAction.EAT || action == UseAction.DRINK);
             if (distance < 1.4) {
                 hear(player.getBlockPos(), player, 2.0f);
+            } else if (chewing && distance <= 12.0) {
+                hear(player.getBlockPos(), player, 0.5f);
             } else if (previous != null && !player.isSneaking()
                     && player.getPos().subtract(previous).horizontalLengthSquared() > 0.06
                     && distance <= (player.isSprinting() ? 18.0 : 10.0)) {

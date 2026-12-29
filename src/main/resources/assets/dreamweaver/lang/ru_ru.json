@@ -50,5 +50,14 @@
   "subtitles.dreamweaver.somnambula_scream": "Сомнабула кричит",
   "subtitles.dreamweaver.somnambula_step": "Шаркающие шаги",
   "subtitles.dreamweaver.somnambula_hurt": "Сомнабуле больно",
-  "subtitles.dreamweaver.somnambula_death": "Сомнабула затихает"
+  "subtitles.dreamweaver.somnambula_death": "Сомнабула затихает",
+  "block.dreamweaver.pale_bloom": "Бледноцвет",
+  "item.dreamweaver.pale_petal": "Бледный лепесток",
+  "entity.dreamweaver.lik": "Лик",
+  "item.dreamweaver.lik_spawn_egg": "Яйцо призыва Лика",
+  "subtitles.dreamweaver.lik_move": "Камень скрежещет",
+  "subtitles.dreamweaver.lik_notice": "Что-то смотрит",
+  "subtitles.dreamweaver.lik_strike": "Лик настигает",
+  "subtitles.dreamweaver.lik_hurt": "Маска трескается",
+  "subtitles.dreamweaver.lik_death": "Лик рассыпается"
 }

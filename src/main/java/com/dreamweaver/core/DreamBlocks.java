@@ -3,11 +3,13 @@ package com.dreamweaver.core;
 import com.dreamweaver.dimension.DreamAltarBlock;
 import com.dreamweaver.dimension.DreamCatcherBlock;
 import com.dreamweaver.dimension.DreamEchoBlock;
+import com.dreamweaver.dimension.PaleBloomBlock;
 import com.dreamweaver.dimension.UpflowBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.MapColor;
 import net.minecraft.block.PillarBlock;
+import net.minecraft.block.piston.PistonBehavior;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
@@ -81,6 +83,16 @@ public final class DreamBlocks {
             .strength(25.0f, 1200.0f)
             .luminance(state -> 10)
             .sounds(BlockSoundGroup.SCULK)));
+
+    public static final Block PALE_BLOOM = register("pale_bloom", new PaleBloomBlock(AbstractBlock.Settings.create()
+            .mapColor(MapColor.WHITE)
+            .breakInstantly()
+            .noCollision()
+            .nonOpaque()
+            .offset(AbstractBlock.OffsetType.XZ)
+            .pistonBehavior(PistonBehavior.DESTROY)
+            .luminance(state -> 8)
+            .sounds(BlockSoundGroup.GRASS)));
 
     /** Без предмета: появляется только во сне и не ломается. */
     public static final Block DREAM_ECHO = Registry.register(Registries.BLOCK, Dreamweaver.id("dream_echo"),

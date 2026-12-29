@@ -50,5 +50,14 @@
   "subtitles.dreamweaver.somnambula_scream": "Somnambula shrieks",
   "subtitles.dreamweaver.somnambula_step": "Shuffling steps",
   "subtitles.dreamweaver.somnambula_hurt": "Somnambula hurts",
-  "subtitles.dreamweaver.somnambula_death": "Somnambula goes still"
+  "subtitles.dreamweaver.somnambula_death": "Somnambula goes still",
+  "block.dreamweaver.pale_bloom": "Pale Bloom",
+  "item.dreamweaver.pale_petal": "Pale Petal",
+  "entity.dreamweaver.lik": "Visage",
+  "item.dreamweaver.lik_spawn_egg": "Visage Spawn Egg",
+  "subtitles.dreamweaver.lik_move": "Stone grinds",
+  "subtitles.dreamweaver.lik_notice": "Something watches",
+  "subtitles.dreamweaver.lik_strike": "The Visage strikes",
+  "subtitles.dreamweaver.lik_hurt": "Mask cracks",
+  "subtitles.dreamweaver.lik_death": "The Visage crumbles"
 }

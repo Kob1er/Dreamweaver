@@ -2,6 +2,7 @@ package com.dreamweaver.core;
 
 import com.dreamweaver.mobs.DreamMobs;
 import com.dreamweaver.dimension.DreamSatchelItem;
+import com.dreamweaver.dimension.PalePetalItem;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
@@ -16,6 +17,9 @@ public final class DreamItems {
 
     public static final Item DREAM_SATCHEL = Registry.register(Registries.ITEM, Dreamweaver.id("dream_satchel"),
             new DreamSatchelItem(new Item.Settings().maxCount(1)));
+
+    public static final Item PALE_PETAL = Registry.register(Registries.ITEM, Dreamweaver.id("pale_petal"),
+            new PalePetalItem(new Item.Settings()));
 
     public static final ItemGroup GROUP = Registry.register(
             Registries.ITEM_GROUP, Dreamweaver.id("main"), FabricItemGroup.builder()
@@ -34,7 +38,10 @@ public final class DreamItems {
                         entries.add(DreamBlocks.DREAM_UPFLOW);
                         entries.add(DreamBlocks.DREAM_ROOT);
                         entries.add(DreamBlocks.NIGHTMARE_ROOT);
+                        entries.add(DreamBlocks.PALE_BLOOM);
+                        entries.add(PALE_PETAL);
                         entries.add(DreamMobs.SOMNAMBULA_EGG);
+                        entries.add(DreamMobs.LIK_EGG);
                     })
                     .build());
 

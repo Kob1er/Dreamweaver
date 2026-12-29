@@ -1,23 +1,30 @@
 package com.dreamweaver.mobs;
 
+import com.dreamweaver.core.Dreamweaver;
 import com.dreamweaver.dimension.DreamDimension;
 import com.dreamweaver.state.Village;
 import com.dreamweaver.state.VillageState;
 import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.biome.Biome;
 
-/** Подселяет сомнабул неподалёку от спящих. */
+/** Подселяет сомнабул и Лика неподалёку от спящих. */
 final class DreamSpawner {
     private static final int CHECK_PERIOD = 100;
     private static final int CAP = 2;
     private static final int CAP_NEAR_ROOT = 3;
+    private static final RegistryKey<Biome> WOODS =
+            RegistryKey.of(RegistryKeys.BIOME, Dreamweaver.id("dream_woods"));
 
     static void register() {
         ServerTickEvents.END_SERVER_TICK.register(DreamSpawner::tick);
@@ -41,6 +48,11 @@ final class DreamSpawner {
             if (present < cap && player.getRandom().nextInt(3) == 0) {
                 trySpawn(world, player);
             }
+            boolean noLik = world.getEntitiesByClass(LikEntity.class,
+                    player.getBoundingBox().expand(80.0), mob -> true).isEmpty();
+            if (noLik && player.getRandom().nextInt(likesPlace(world, player) ? 3 : 8) == 0) {
+                trySpawnLik(world, player);
+            }
         }
     }
 
@@ -52,6 +64,36 @@ final class DreamSpawner {
             }
         }
         return false;
+    }
+
+    /** Лес или что-то, нависающее над головой: перевёрнутые деревья, башни, острова. */
+    private static boolean likesPlace(ServerWorld world, ServerPlayerEntity player) {
+        return world.getBiome(player.getBlockPos()).matchesKey(WOODS)
+                || world.getTopY(Heightmap.Type.MOTION_BLOCKING, player.getBlockX(), player.getBlockZ())
+                > player.getBlockY() + 8;
+    }
+
+    private static void trySpawnLik(ServerWorld world, ServerPlayerEntity player) {
+        Random random = player.getRandom();
+        for (int attempt = 0; attempt < 12; attempt++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            int distance = 24 + random.nextInt(14);
+            int x = player.getBlockX() + (int) (Math.cos(angle) * distance);
+            int z = player.getBlockZ() + (int) (Math.sin(angle) * distance);
+            if (!world.getChunkManager().isChunkLoaded(x >> 4, z >> 4)) {
+                continue;
+            }
+            BlockPos pos = Spots.findFloor(world, new BlockPos(x, player.getBlockY() + 6, z), 14);
+            if (pos == null || LikSight.anyoneSees(world, Vec3d.ofBottomCenter(pos))) {
+                continue;
+            }
+            LikEntity mob = DreamMobs.LIK.create(world);
+            if (mob != null) {
+                mob.refreshPositionAndAngles(pos, random.nextFloat() * 360.0f, 0.0f);
+                world.spawnEntity(mob);
+            }
+            return;
+        }
     }
 
     private static void trySpawn(ServerWorld world, ServerPlayerEntity player) {
