@@ -2,6 +2,7 @@ package com.dreamweaver.mobs;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.PlantBlock;
@@ -77,6 +78,14 @@ public final class Noise {
     }
 
     static void register() {
+        // Драка слышна: удар по любому существу выдаёт место.
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (world instanceof ServerWorld serverWorld && !player.isSpectator()
+                    && !(entity instanceof SomnambulaEntity)) {
+                emit(serverWorld, entity.getBlockPos(), player.isSneaking() ? 10 : 18, player, 1.4f);
+            }
+            return ActionResult.PASS;
+        });
         // Печи, воронки и прочие хранилища сами событий не создают.
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (world instanceof ServerWorld serverWorld && !player.isSpectator()) {

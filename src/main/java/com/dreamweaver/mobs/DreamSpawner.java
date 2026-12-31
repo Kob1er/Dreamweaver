@@ -18,7 +18,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
 import net.minecraft.world.biome.Biome;
 
-/** Подселяет сомнабул и Лика неподалёку от спящих. */
+/** Подселяет сомнабул, Лика и Шептуна неподалёку от спящих. */
 final class DreamSpawner {
     private static final int CHECK_PERIOD = 100;
     private static final int CAP = 2;
@@ -48,11 +48,32 @@ final class DreamSpawner {
             if (present < cap && player.getRandom().nextInt(3) == 0) {
                 trySpawn(world, player);
             }
+            boolean noSheptun = world.getEntitiesByClass(SheptunEntity.class,
+                    player.getBoundingBox().expand(64.0), mob -> true).isEmpty();
+            if (noSheptun && player.getRandom().nextInt(10) == 0) {
+                trySpawnSheptun(world, player);
+            }
             boolean noLik = world.getEntitiesByClass(LikEntity.class,
                     player.getBoundingBox().expand(80.0), mob -> true).isEmpty();
             if (noLik && player.getRandom().nextInt(likesPlace(world, player) ? 3 : 8) == 0) {
                 trySpawnLik(world, player);
             }
+        }
+    }
+
+    /** Появляется в воздухе позади. */
+    private static void trySpawnSheptun(ServerWorld world, ServerPlayerEntity player) {
+        Random random = player.getRandom();
+        double angle = Math.toRadians(player.getYaw() - 90.0f + (random.nextFloat() - 0.5f) * 90.0f);
+        BlockPos pos = BlockPos.ofFloored(player.getX() + Math.cos(angle) * 14.0, player.getY() + 3.0,
+                player.getZ() + Math.sin(angle) * 14.0);
+        if (!world.getChunkManager().isChunkLoaded(pos.getX() >> 4, pos.getZ() >> 4) || !world.isAir(pos)) {
+            return;
+        }
+        SheptunEntity mob = DreamMobs.SHEPTUN.create(world);
+        if (mob != null) {
+            mob.refreshPositionAndAngles(pos, 0.0f, 0.0f);
+            world.spawnEntity(mob);
         }
     }
 
@@ -84,7 +105,7 @@ final class DreamSpawner {
                 continue;
             }
             BlockPos pos = Spots.findFloor(world, new BlockPos(x, player.getBlockY() + 6, z), 14);
-            if (pos == null || LikSight.anyoneSees(world, Vec3d.ofBottomCenter(pos))) {
+            if (pos == null || LikSight.anyoneSees(world, Vec3d.ofBottomCenter(pos), 0.0f, 0)) {
                 continue;
             }
             LikEntity mob = DreamMobs.LIK.create(world);

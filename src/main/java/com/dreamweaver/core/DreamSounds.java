@@ -37,6 +37,12 @@ public final class DreamSounds {
     public static final SoundEvent LIK_HURT = register("lik.hurt");
     public static final SoundEvent LIK_DEATH = register("lik.death");
 
+    public static final SoundEvent LIK_TAP = register("lik.tap");
+    public static final SoundEvent SHEPTUN_IDLE = register("sheptun.idle");
+    public static final SoundEvent SHEPTUN_LAUGH = register("sheptun.laugh");
+    public static final SoundEvent SHEPTUN_HURT = register("sheptun.hurt");
+    public static final SoundEvent SHEPTUN_DEATH = register("sheptun.death");
+
     static {
         for (String biome : new String[] {"plains", "woods", "peaks", "sea"}) {
             register("ambient." + biome);

@@ -4,6 +4,8 @@ import com.dreamweaver.core.DreamEffects;
 import com.dreamweaver.core.DreamSounds;
 import com.dreamweaver.mobs.DreamMobs;
 import com.dreamweaver.mobs.LikEntity;
+import com.dreamweaver.mobs.LikSight;
+import com.dreamweaver.mobs.Peeks;
 import com.dreamweaver.mobs.Spots;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.MinecraftClient;
@@ -14,17 +16,17 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.RaycastContext;
 
-/** При Искажении мерещится Лик: силуэт существует только на этом клиенте и никого не трогает. */
+/** При Искажении мерещится Лик: он существует только на этом клиенте и никого не трогает. */
 final class LikPhantoms {
     private static LikEntity phantom;
+    private static boolean peeking;
     private static int wait = 100;
     private static int life;
-    private static int stared;
+    private static int noticed;
     /** Отрицательные номера не пересекаются с настоящими сущностями сервера. */
     private static int nextId = -7000;
 
@@ -44,10 +46,7 @@ final class LikPhantoms {
         }
         StatusEffectInstance distortion = player.getStatusEffect(DreamEffects.DISTORTION);
         if (phantom != null) {
-            // Исчезает, если подойти, долго смотреть прямо на него или подождать.
-            Vec3d to = phantom.getPos().add(0.0, 1.8, 0.0).subtract(player.getEyePos()).normalize();
-            stared = player.getRotationVec(1.0f).dotProduct(to) > 0.97 ? stared + 1 : 0;
-            if (--life <= 0 || distortion == null || stared > 30 || phantom.squaredDistanceTo(player) < 100.0) {
+            if (--life <= 0 || distortion == null || gone(player)) {
                 world.removeEntity(phantom.getId(), Entity.RemovalReason.DISCARDED);
                 phantom = null;
             }
@@ -65,7 +64,28 @@ final class LikPhantoms {
         spawn(world, player);
     }
 
+    /** Выглядывающий прячется, когда его заметили и отвели глаза; силуэт — если подойти или вглядеться. */
+    private static boolean gone(ClientPlayerEntity player) {
+        boolean seen = LikSight.seen(player, phantom.getPos(), phantom.getYaw(), phantom.getStance());
+        if (seen) {
+            noticed++;
+        }
+        double near = peeking ? 3.0 : 10.0;
+        if (phantom.squaredDistanceTo(player) < near * near) {
+            return true;
+        }
+        return peeking ? noticed > 60 || noticed > 8 && !seen : noticed > 30;
+    }
+
     private static void spawn(ClientWorld world, ClientPlayerEntity player) {
+        // Сначала ищет окно или угол, и только потом встаёт в открытую.
+        Peeks.Spot spot = Peeks.find(world, player, world.random);
+        if (spot != null) {
+            show(world, spot.floor(), spot.yaw(), spot.stance());
+            peeking = true;
+            life = 400;
+            return;
+        }
         Random random = world.random;
         for (int attempt = 0; attempt < 12; attempt++) {
             // Сбоку от взгляда: заметно краем глаза.
@@ -83,25 +103,32 @@ final class LikPhantoms {
                     RaycastContext.FluidHandling.NONE, player)).getType() != HitResult.Type.MISS) {
                 continue;
             }
-            LikEntity ghost = DreamMobs.LIK.create(world);
-            if (ghost == null) {
-                return;
-            }
-            float yaw = (float) (MathHelper.atan2(player.getZ() - floor.getZ() - 0.5,
-                    player.getX() - floor.getX() - 0.5) * 180.0 / Math.PI) - 90.0f;
-            ghost.refreshPositionAndAngles(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, yaw, 0.0f);
-            ghost.setBodyYaw(yaw);
-            ghost.setHeadYaw(yaw);
-            ghost.prevBodyYaw = yaw;
-            ghost.prevHeadYaw = yaw;
-            ghost.setStance(random.nextInt(LikEntity.STRIKE_STANCE));
-            world.addEntity(nextId--, ghost);
-            world.playSound(head.x, head.y, head.z, DreamSounds.LIK_NOTICE, SoundCategory.HOSTILE, 0.5f, 0.8f, false);
-            phantom = ghost;
+            show(world, floor, Peeks.facing(Vec3d.ofBottomCenter(floor), player.getPos()),
+                    random.nextInt(LikEntity.STRIKE_STANCE));
+            peeking = false;
             life = 120 + random.nextInt(80);
-            stared = 0;
             return;
         }
+    }
+
+    private static void show(ClientWorld world, BlockPos floor, float yaw, int stance) {
+        LikEntity ghost = DreamMobs.LIK.create(world);
+        if (ghost == null) {
+            return;
+        }
+        ghost.refreshPositionAndAngles(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, yaw, 0.0f);
+        ghost.setBodyYaw(yaw);
+        ghost.setHeadYaw(yaw);
+        ghost.prevBodyYaw = yaw;
+        ghost.prevHeadYaw = yaw;
+        ghost.setStance(stance);
+        world.addEntity(nextId--, ghost);
+        boolean atWindow = stance == LikEntity.WINDOW_STANCE;
+        world.playSound(ghost.getX(), ghost.getY() + 1.8, ghost.getZ(),
+                atWindow ? DreamSounds.LIK_TAP : DreamSounds.LIK_NOTICE, SoundCategory.HOSTILE,
+                atWindow ? 1.0f : 0.4f, 0.85f, false);
+        phantom = ghost;
+        noticed = 0;
     }
 
     private LikPhantoms() {

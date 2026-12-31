@@ -59,5 +59,12 @@
   "subtitles.dreamweaver.lik_notice": "Something watches",
   "subtitles.dreamweaver.lik_strike": "The Visage strikes",
   "subtitles.dreamweaver.lik_hurt": "Mask cracks",
-  "subtitles.dreamweaver.lik_death": "The Visage crumbles"
+  "subtitles.dreamweaver.lik_death": "The Visage crumbles",
+  "entity.dreamweaver.sheptun": "Whisperer",
+  "item.dreamweaver.sheptun_spawn_egg": "Whisperer Spawn Egg",
+  "subtitles.dreamweaver.lik_tap": "Tapping on glass",
+  "subtitles.dreamweaver.sheptun_idle": "Something whispers",
+  "subtitles.dreamweaver.sheptun_laugh": "Whisperer giggles",
+  "subtitles.dreamweaver.sheptun_hurt": "Whisperer shrieks",
+  "subtitles.dreamweaver.sheptun_death": "Whispering stops"
 }

@@ -26,14 +26,17 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Лик: неподвижен, пока на него смотрят. Отвернулся — он уже ближе. */
+/** Лик: неподвижен, пока на него смотрят. Выглядывает из укрытий, а потом подходит. */
 public final class LikEntity extends HostileEntity implements GeoEntity {
-    /** Застывшие позы; последняя — удар. */
+    /** Застывшие позы: 0–3 обычные, дальше удар и выглядывания. */
     public static final int STRIKE_STANCE = 4;
+    public static final int PEEK_LEFT_STANCE = 5;
+    public static final int PEEK_RIGHT_STANCE = 6;
+    public static final int WINDOW_STANCE = 7;
 
     private static final TrackedData<Integer> STANCE =
             DataTracker.registerData(LikEntity.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final RawAnimation[] STANCES = new RawAnimation[STRIKE_STANCE + 1];
+    private static final RawAnimation[] STANCES = new RawAnimation[WINDOW_STANCE + 1];
 
     static {
         for (int i = 0; i < STANCES.length; i++) {
@@ -49,6 +52,10 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     private int cooldown;
     private boolean retreating;
     private boolean wasWatched;
+    private int peeksLeft = 3;
+    private boolean peeking;
+    private int seenTicks;
+    private int searchPause;
 
     public LikEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -71,11 +78,24 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     }
 
     public int getStance() {
-        return MathHelper.clamp(dataTracker.get(STANCE), 0, STRIKE_STANCE);
+        return MathHelper.clamp(dataTracker.get(STANCE), 0, WINDOW_STANCE);
     }
 
     public void setStance(int stance) {
         dataTracker.set(STANCE, stance);
+    }
+
+    /** Где окажется голова Лика, стоящего в этой позе. */
+    static Vec3d headPoint(Vec3d feet, float yaw, int stance) {
+        double radians = Math.toRadians(yaw);
+        Vec3d forward = new Vec3d(-Math.sin(radians), 0.0, Math.cos(radians));
+        Vec3d left = new Vec3d(forward.z, 0.0, -forward.x);
+        return switch (stance) {
+            case PEEK_LEFT_STANCE -> feet.add(left.multiply(0.65)).add(0.0, 2.45, 0.0);
+            case PEEK_RIGHT_STANCE -> feet.add(left.multiply(-0.65)).add(0.0, 2.45, 0.0);
+            case WINDOW_STANCE -> feet.add(forward.multiply(0.3)).add(0.0, 1.85, 0.0);
+            default -> feet.add(0.0, 2.6, 0.0);
+        };
     }
 
     @Override
@@ -83,6 +103,9 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
         super.mobTick();
         if (cooldown > 0) {
             cooldown--;
+        }
+        if (searchPause > 0) {
+            searchPause--;
         }
         ServerPlayerEntity prey = null;
         boolean watched = false;
@@ -96,7 +119,7 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
             }
         }
         for (PlayerEntity player : getWorld().getPlayers()) {
-            if (seenBy(player)) {
+            if (LikSight.seen(player, getPos(), getYaw(), getStance())) {
                 watched = true;
                 // Долго смотреть на него тоже нельзя: тает Ясность.
                 if (age % 10 == 0 && player instanceof ServerPlayerEntity serverPlayer
@@ -111,34 +134,78 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
             }
             wasWatched = true;
             unwatched = 0;
+            seenTicks++;
             return;
         }
         wasWatched = false;
-        if (prey == null || cooldown > 0 || ++unwatched < STEP_DELAY) {
+        if (prey == null || cooldown > 0) {
             return;
         }
-        unwatched = 0;
+        unwatched++;
+        double distance = distanceTo(prey);
+        if (!retreating && unwatched >= STEP_DELAY && distance <= REACH && canSee(prey)) {
+            unwatched = 0;
+            strike(prey);
+            return;
+        }
         if (retreating) {
-            // Ударил и ушёл вглубь сна.
+            // Ударил и ушёл вглубь сна, чтобы снова начать подглядывать.
+            if (unwatched < STEP_DELAY) {
+                return;
+            }
+            unwatched = 0;
             if (!moveNear(prey, 20.0 + random.nextInt(10))) {
                 discard();
             }
             retreating = false;
+            peeking = false;
+            peeksLeft = 2 + random.nextInt(3);
             cooldown = 60;
             return;
         }
-        double distance = distanceTo(prey);
-        if (distance <= REACH && canSee(prey)) {
-            strike(prey);
-        } else {
-            moveNear(prey, Math.max(1.8, distance - 5.0 - random.nextInt(4)));
+        // Выглянул, но его ещё не заметили: ждёт до десяти секунд.
+        if (peeking && seenTicks == 0 && unwatched < 200) {
+            return;
         }
+        if (unwatched < (peeking ? 12 : STEP_DELAY)) {
+            return;
+        }
+        unwatched = 0;
+        if (peeksLeft > 0 && searchPause == 0) {
+            if (peek(prey)) {
+                return;
+            }
+            searchPause = 40;
+        }
+        // Прятаться не за чем или насмотрелся: идёт на жертву.
+        peeking = false;
+        moveNear(prey, Math.max(1.8, distance - 5.0 - random.nextInt(4)));
     }
 
-    private boolean seenBy(PlayerEntity player) {
-        Vec3d feet = getPos();
-        return LikSight.sees(player, feet.add(0.0, 0.3, 0.0)) || LikSight.sees(player, feet.add(0.0, 1.5, 0.0))
-                || LikSight.sees(player, feet.add(0.0, 2.6, 0.0));
+    /** Перебирается в укрытие и выглядывает оттуда. */
+    private boolean peek(ServerPlayerEntity prey) {
+        Peeks.Spot spot = Peeks.find(getWorld(), prey, random);
+        if (spot == null) {
+            return false;
+        }
+        place(spot.floor(), spot.yaw(), spot.stance());
+        peeking = true;
+        seenTicks = 0;
+        peeksLeft--;
+        if (LikSight.throughWindow(getWorld(), prey.getEyePos(), headPoint(getPos(), getYaw(), getStance()))) {
+            // Костяшками по стеклу, чтобы обернулся.
+            playSound(DreamSounds.LIK_TAP, 1.2f, 0.95f + random.nextFloat() * 0.1f);
+        } else {
+            playSound(DreamSounds.LIK_MOVE, 0.45f, 0.8f + random.nextFloat() * 0.2f);
+        }
+        return true;
+    }
+
+    private void place(BlockPos floor, float yaw, int stance) {
+        refreshPositionAndAngles(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, yaw, 0.0f);
+        setHeadYaw(yaw);
+        setBodyYaw(yaw);
+        setStance(stance);
     }
 
     private void strike(ServerPlayerEntity prey) {
@@ -160,12 +227,16 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
             BlockPos floor = Spots.findFloor(getWorld(), BlockPos.ofFloored(
                     prey.getX() + Math.cos(angle) * distance, prey.getY() + 4.0,
                     prey.getZ() + Math.sin(angle) * distance), 10);
-            if (floor == null || LikSight.anyoneSees(getWorld(), Vec3d.ofBottomCenter(floor))) {
+            if (floor == null) {
                 continue;
             }
-            refreshPositionAndAngles(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5, getYaw(), 0.0f);
-            face(prey);
-            setStance(random.nextInt(STRIKE_STANCE));
+            Vec3d feet = Vec3d.ofBottomCenter(floor);
+            float yaw = Peeks.facing(feet, prey.getPos());
+            int stance = random.nextInt(STRIKE_STANCE);
+            if (LikSight.anyoneSees(getWorld(), feet, yaw, stance)) {
+                continue;
+            }
+            place(floor, yaw, stance);
             playSound(DreamSounds.LIK_MOVE, 0.8f, 0.9f + random.nextFloat() * 0.2f);
             return true;
         }
@@ -173,8 +244,7 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     }
 
     private void face(Entity target) {
-        float yaw = (float) (MathHelper.atan2(target.getZ() - getZ(), target.getX() - getX())
-                * 180.0 / Math.PI) - 90.0f;
+        float yaw = Peeks.facing(getPos(), target.getPos());
         setYaw(yaw);
         setHeadYaw(yaw);
         setBodyYaw(yaw);

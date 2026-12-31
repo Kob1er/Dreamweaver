@@ -59,5 +59,12 @@
   "subtitles.dreamweaver.lik_notice": "Что-то смотрит",
   "subtitles.dreamweaver.lik_strike": "Лик настигает",
   "subtitles.dreamweaver.lik_hurt": "Маска трескается",
-  "subtitles.dreamweaver.lik_death": "Лик рассыпается"
+  "subtitles.dreamweaver.lik_death": "Лик рассыпается",
+  "entity.dreamweaver.sheptun": "Шептун",
+  "item.dreamweaver.sheptun_spawn_egg": "Яйцо призыва Шептуна",
+  "subtitles.dreamweaver.lik_tap": "Стук по стеклу",
+  "subtitles.dreamweaver.sheptun_idle": "Кто-то шепчет",
+  "subtitles.dreamweaver.sheptun_laugh": "Шептун хихикает",
+  "subtitles.dreamweaver.sheptun_hurt": "Шептуну больно",
+  "subtitles.dreamweaver.sheptun_death": "Шёпот обрывается"
 }

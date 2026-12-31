@@ -220,5 +220,38 @@
     "sounds": [
       "dreamweaver:mob/lik_death"
     ]
+  },
+  "sheptun.idle": {
+    "subtitle": "subtitles.dreamweaver.sheptun_idle",
+    "sounds": [
+      "dreamweaver:mob/sheptun_idle1",
+      "dreamweaver:mob/sheptun_idle2",
+      "dreamweaver:mob/sheptun_idle3"
+    ]
+  },
+  "sheptun.laugh": {
+    "subtitle": "subtitles.dreamweaver.sheptun_laugh",
+    "sounds": [
+      "dreamweaver:mob/sheptun_laugh"
+    ]
+  },
+  "sheptun.hurt": {
+    "subtitle": "subtitles.dreamweaver.sheptun_hurt",
+    "sounds": [
+      "dreamweaver:mob/sheptun_hurt1",
+      "dreamweaver:mob/sheptun_hurt2"
+    ]
+  },
+  "sheptun.death": {
+    "subtitle": "subtitles.dreamweaver.sheptun_death",
+    "sounds": [
+      "dreamweaver:mob/sheptun_death"
+    ]
+  },
+  "lik.tap": {
+    "subtitle": "subtitles.dreamweaver.lik_tap",
+    "sounds": [
+      "dreamweaver:mob/lik_tap"
+    ]
   }
 }

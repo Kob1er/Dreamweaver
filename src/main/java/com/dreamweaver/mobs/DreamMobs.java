@@ -36,7 +36,19 @@ public final class DreamMobs {
     public static final Item LIK_EGG = Registry.register(Registries.ITEM, Dreamweaver.id("lik_spawn_egg"),
             new SpawnEggItem(LIK, 0xD9D6D0, 0x2B2730, new Item.Settings()));
 
+    public static final EntityType<SheptunEntity> SHEPTUN = Registry.register(
+            Registries.ENTITY_TYPE, Dreamweaver.id("sheptun"),
+            EntityType.Builder.create(SheptunEntity::new, SpawnGroup.MONSTER)
+                    .setDimensions(0.6f, 0.9f)
+                    .maxTrackingRange(8)
+                    .build("sheptun"));
+
+    public static final Item SHEPTUN_EGG = Registry.register(Registries.ITEM,
+            Dreamweaver.id("sheptun_spawn_egg"),
+            new SpawnEggItem(SHEPTUN, 0x3A2E4E, 0xB090F0, new Item.Settings()));
+
     public static void register() {
+        FabricDefaultAttributeRegistry.register(SHEPTUN, SheptunEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SOMNAMBULA, SomnambulaEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(LIK, LikEntity.createAttributes());
         Noise.register();
@@ -65,7 +77,12 @@ public final class DreamMobs {
         }
         lik.setStance(LikEntity.STRIKE_STANCE);
         lik.discard();
-        for (String table : new String[] {"entities/lik", "blocks/pale_bloom"}) {
+        SheptunEntity sheptun = SHEPTUN.create(world);
+        if (sheptun == null || sheptun.getMaxHealth() > 11.0f) {
+            throw new IllegalStateException("Sheptun is not registered correctly");
+        }
+        sheptun.discard();
+        for (String table : new String[] {"entities/lik", "entities/sheptun", "blocks/pale_bloom"}) {
             if (server.getLootManager().getLootTable(Dreamweaver.id(table)) == LootTable.EMPTY) {
                 throw new IllegalStateException("Loot table is not loaded: " + table);
             }
