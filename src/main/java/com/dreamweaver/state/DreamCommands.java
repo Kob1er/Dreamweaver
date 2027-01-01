@@ -22,6 +22,9 @@ public final class DreamCommands {
                         .then(CommandManager.literal("clarity")
                                 .then(CommandManager.argument("value", FloatArgumentType.floatArg(0.0f, 100.0f))
                                         .executes(DreamCommands::setClarity)))
+                        .then(CommandManager.literal("tension")
+                                .then(CommandManager.argument("value", FloatArgumentType.floatArg(0.0f, 100.0f))
+                                        .executes(DreamCommands::setTension)))
                         .then(CommandManager.literal("fatigue")
                                 .then(CommandManager.argument("nights", IntegerArgumentType.integer(0, 10))
                                         .executes(DreamCommands::setFatigue)))
@@ -38,6 +41,7 @@ public final class DreamCommands {
                 ? "нет"
                 : point.dimension().getValue() + " " + point.pos();
         return reply(context, "Ясность: " + data.getClarity()
+                + ", Натяжение: " + data.getTension()
                 + ", ночей без сна: " + DreamState.nightsWithoutSleep(player)
                 + ", точка возврата: " + returnText);
     }
@@ -47,6 +51,12 @@ public final class DreamCommands {
         DreamState.get(player).setClarity(FloatArgumentType.getFloat(context, "value"));
         DreamState.sync(player);
         return reply(context, "Ясность: " + DreamState.get(player).getClarity());
+    }
+
+    private static int setTension(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+        Tension.set(player, FloatArgumentType.getFloat(context, "value"));
+        return reply(context, "Натяжение: " + DreamState.get(player).getTension());
     }
 
     private static int setFatigue(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {

@@ -3,10 +3,12 @@ package com.dreamweaver.dimension;
 import com.dreamweaver.core.DreamBlocks;
 import com.dreamweaver.core.DreamItems;
 import com.dreamweaver.core.DreamTags;
+import com.dreamweaver.mobs.Leak;
 import com.dreamweaver.state.DreamSnapshot;
 import com.dreamweaver.state.DreamState;
 import com.dreamweaver.state.PlayerDreamData;
 import com.dreamweaver.state.ReturnPoint;
+import com.dreamweaver.state.Tension;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -79,7 +81,13 @@ public final class DreamTravel {
         player.setFireTicks(0);
         player.setVelocity(Vec3d.ZERO);
         player.teleport(target, pos.x, pos.y, pos.z, yaw, pitch);
-        loot.forEach(player.getInventory()::offerOrDrop);
+        if (!loot.isEmpty()) {
+            Tension.smuggled(player, loot);
+            loot.forEach(player.getInventory()::offerOrDrop);
+        }
+        if (wake != PlayerDreamData.Wake.SOFT) {
+            Leak.schedule(player);
+        }
 
         // Алтарь спасает от Искажения при смерти, но не при нулевой Ясности.
         boolean anchored = altar != null

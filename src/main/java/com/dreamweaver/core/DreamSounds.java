@@ -43,6 +43,13 @@ public final class DreamSounds {
     public static final SoundEvent SHEPTUN_HURT = register("sheptun.hurt");
     public static final SoundEvent SHEPTUN_DEATH = register("sheptun.death");
 
+    public static final SoundEvent VEIL = register("veil.thin");
+    public static final SoundEvent SHADOW_EMERGE = register("shadow.emerge");
+    public static final SoundEvent SHADOW_IDLE = register("shadow.idle");
+    public static final SoundEvent SHADOW_ATTACK = register("shadow.attack");
+    public static final SoundEvent SHADOW_HURT = register("shadow.hurt");
+    public static final SoundEvent SHADOW_DISSOLVE = register("shadow.dissolve");
+
     static {
         for (String biome : new String[] {"plains", "woods", "peaks", "sea"}) {
             register("ambient." + biome);

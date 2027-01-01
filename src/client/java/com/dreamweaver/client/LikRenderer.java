@@ -14,4 +14,10 @@ final class LikRenderer extends GeoEntityRenderer<LikEntity> {
         addRenderLayer(new AutoGlowingGeoLayer<>(this));
         this.shadowRadius = 0.4f;
     }
+
+    /** Не валится набок: смерть целиком нарисована в анимации. */
+    @Override
+    protected float getDeathMaxRotation(LikEntity animatable) {
+        return 0.0f;
+    }
 }

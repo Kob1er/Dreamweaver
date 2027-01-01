@@ -55,6 +55,7 @@ public final class SheptunEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
+        Leak.expire(this);
         ServerPlayerEntity prey = findPrey();
         if (fleeing > 0) {
             fleeing--;

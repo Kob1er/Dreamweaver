@@ -66,5 +66,18 @@
   "subtitles.dreamweaver.sheptun_idle": "Something whispers",
   "subtitles.dreamweaver.sheptun_laugh": "Whisperer giggles",
   "subtitles.dreamweaver.sheptun_hurt": "Whisperer shrieks",
-  "subtitles.dreamweaver.sheptun_death": "Whispering stops"
+  "subtitles.dreamweaver.sheptun_death": "Whispering stops",
+  "entity.dreamweaver.shadow": "Shadow",
+  "item.dreamweaver.shadow_spawn_egg": "Shadow Spawn Egg",
+  "subtitles.dreamweaver.veil_thin": "The veil thins",
+  "subtitles.dreamweaver.shadow_emerge": "Something rises from the floor",
+  "subtitles.dreamweaver.shadow_idle": "Shadow breathes",
+  "subtitles.dreamweaver.shadow_attack": "Shadow lunges",
+  "subtitles.dreamweaver.shadow_hurt": "Shadow shrieks",
+  "subtitles.dreamweaver.shadow_dissolve": "Shadow dissolves",
+  "message.dreamweaver.veil.0": "The veil is whole again.",
+  "message.dreamweaver.veil.1": "The veil thins. Something follows you at night.",
+  "message.dreamweaver.veil.2": "The veil cracks. The dark is no longer empty.",
+  "message.dreamweaver.veil.3": "The veil is torn. They know where you live.",
+  "message.dreamweaver.veil.tremble": "What you carried out pulls something along."
 }

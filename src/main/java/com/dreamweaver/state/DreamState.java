@@ -41,6 +41,7 @@ public final class DreamState {
     public static void register() {
         DreamClarity.register();
         DreamGaze.register();
+        Tension.register();
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> sync(handler.player));
 
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {

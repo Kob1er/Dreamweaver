@@ -24,6 +24,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.util.UseAction;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -62,6 +63,7 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
     private int attackCooldown;
     private int lastNoiseAge = -100;
     private float lastLoudness;
+    private int lastAlertAge = -100;
 
     public SomnambulaEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -118,7 +120,12 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
         if (getMode() == WANDER) {
             setMode(LISTEN);
             listenTicks = 30;
+            lastAlertAge = age;
             playSound(DreamSounds.SOMNAMBULA_ALERT, 1.2f, 1.0f);
+        } else if (getMode() != CHASE && alarm < CHASE_ALARM && loudness >= 1.0f && age - lastAlertAge > 40) {
+            // Уже насторожена, но подаёт голос на новый громкий звук: видно, что услышала.
+            lastAlertAge = age;
+            playSound(DreamSounds.SOMNAMBULA_ALERT, 1.2f, 1.1f);
         } else if (getMode() != CHASE && alarm >= CHASE_ALARM) {
             setMode(CHASE);
             playSound(DreamSounds.SOMNAMBULA_SCREAM, 1.8f, 1.0f);
@@ -128,6 +135,7 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
     @Override
     protected void mobTick() {
         super.mobTick();
+        Leak.expire(this);
         if (age % 4 != 0) {
             return;
         }
@@ -287,8 +295,29 @@ public final class SomnambulaEntity extends HostileEntity implements GeoEntity {
 
         private void moveToNoise(double speed) {
             if (age % 5 == 0) {
-                getNavigation().startMovingTo(heard.getX() + 0.5, heard.getY(), heard.getZ() + 0.5, speed);
+                BlockPos goal = standBy(heard);
+                getNavigation().startMovingTo(goal.getX() + 0.5, goal.getY(), goal.getZ() + 0.5, speed);
             }
+        }
+
+        /** Шум из двери или сундука: идти надо не в сам блок, а к нему, со своей стороны. */
+        private BlockPos standBy(BlockPos noise) {
+            if (getWorld().getBlockState(noise).getCollisionShape(getWorld(), noise).isEmpty()) {
+                return noise;
+            }
+            BlockPos best = noise;
+            double closest = Double.MAX_VALUE;
+            for (Direction side : Direction.Type.HORIZONTAL) {
+                BlockPos floor = Spots.findFloor(getWorld(), noise.offset(side), 2);
+                if (floor != null) {
+                    double distance = squaredDistanceTo(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
+                    if (distance < closest) {
+                        closest = distance;
+                        best = floor;
+                    }
+                }
+            }
+            return best;
         }
     }
 }

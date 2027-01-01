@@ -24,6 +24,7 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 /** Лик: неподвижен, пока на него смотрят. Выглядывает из укрытий, а потом подходит. */
@@ -44,6 +45,14 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
         }
     }
 
+    private static final RawAnimation DEATH = RawAnimation.begin().thenPlayAndHold("death");
+    /** Действия и позы, для которых они нарисованы в lik.animation.json. */
+    private static final String[] ACTIONS = {
+        "twitch:0123", "reach:0123", "rise:0123", "sink:01237", "flinch:01234567",
+        "beckon:567", "duck:56", "knock:7", "scratch:7", "strike:4"};
+
+    /** Столько тиков Лик уходит в укрытие, прежде чем переместиться. */
+    private static final int HIDE_TICKS = 12;
     private static final int STEP_DELAY = 8;
     private static final double REACH = 2.6;
 
@@ -56,6 +65,10 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     private boolean peeking;
     private int seenTicks;
     private int searchPause;
+    private int hideIn;
+    private int actIn = 40;
+    private int hitsTaken;
+    private boolean risePending;
 
     public LikEntity(EntityType<? extends HostileEntity> type, World world) {
         super(type, world);
@@ -64,7 +77,7 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
 
     public static DefaultAttributeContainer.Builder createAttributes() {
         return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 40.0)
+                .add(EntityAttributes.GENERIC_MAX_HEALTH, 80.0)
                 .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.0)
                 .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
                 .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1.0)
@@ -83,6 +96,24 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
 
     public void setStance(int stance) {
         dataTracker.set(STANCE, stance);
+    }
+
+    /** Разовое движение в текущей позе. Работает и на сервере, и у клиентского фантома. */
+    public void act(String action) {
+        int stance = getStance();
+        for (String entry : ACTIONS) {
+            if (entry.startsWith(action + ":") && entry.indexOf('0' + stance, action.length()) >= 0) {
+                triggerAnim("act", action + stance);
+                return;
+            }
+        }
+    }
+
+    /** Прячется на виду: за угол или вниз. Потом объявится в другом месте. */
+    private void hide() {
+        act(getStance() == PEEK_LEFT_STANCE || getStance() == PEEK_RIGHT_STANCE ? "duck" : "sink");
+        playSound(DreamSounds.LIK_MOVE, 0.5f, 0.7f);
+        hideIn = HIDE_TICKS;
     }
 
     /** Где окажется голова Лика, стоящего в этой позе. */
@@ -107,6 +138,9 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
         if (searchPause > 0) {
             searchPause--;
         }
+        if (!isAlive()) {
+            return;
+        }
         ServerPlayerEntity prey = null;
         boolean watched = false;
         for (PlayerEntity player : getWorld().getPlayers()) {
@@ -128,6 +162,12 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
                 }
             }
         }
+        if (hideIn > 0) {
+            if (--hideIn == 0) {
+                relocate(prey);
+            }
+            return;
+        }
         if (watched) {
             if (!wasWatched && prey != null && distanceTo(prey) < 16.0f) {
                 playSound(DreamSounds.LIK_NOTICE, 0.9f, 1.0f);
@@ -135,6 +175,7 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
             wasWatched = true;
             unwatched = 0;
             seenTicks++;
+            perform();
             return;
         }
         wasWatched = false;
@@ -165,6 +206,11 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
         }
         // Выглянул, но его ещё не заметили: ждёт до десяти секунд.
         if (peeking && seenTicks == 0 && unwatched < 200) {
+            // У окна напоминает о себе стуком.
+            if (getStance() == WINDOW_STANCE && unwatched % 60 == 0) {
+                act("knock");
+                playSound(DreamSounds.LIK_TAP, 1.2f, 0.95f + random.nextFloat() * 0.1f);
+            }
             return;
         }
         if (unwatched < (peeking ? 12 : STEP_DELAY)) {
@@ -180,6 +226,54 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
         // Прятаться не за чем или насмотрелся: идёт на жертву.
         peeking = false;
         moveNear(prey, Math.max(1.8, distance - 5.0 - random.nextInt(4)));
+    }
+
+    /** Пока на него смотрят: он не сходит с места, но и не совсем неподвижен. */
+    private void perform() {
+        if (retreating) {
+            return;
+        }
+        if (peeking) {
+            if (seenTicks == 20) {
+                if (getStance() == WINDOW_STANCE) {
+                    switch (random.nextInt(3)) {
+                        case 0 -> act("scratch");
+                        case 1 -> act("beckon");
+                        default -> {
+                            act("knock");
+                            playSound(DreamSounds.LIK_TAP, 1.0f, 0.9f);
+                        }
+                    }
+                } else {
+                    act("beckon");
+                }
+            }
+            if (seenTicks >= 70) {
+                hide();
+            }
+        } else if (getStance() < STRIKE_STANCE) {
+            if (risePending) {
+                risePending = false;
+                actIn = 60;
+                act("rise");
+            } else if (--actIn <= 0) {
+                actIn = 50 + random.nextInt(70);
+                act(random.nextBoolean() ? "twitch" : "reach");
+            }
+        }
+    }
+
+    private void relocate(ServerPlayerEntity prey) {
+        if (prey == null) {
+            return;
+        }
+        peeking = false;
+        if (peeksLeft > 0 && peek(prey)) {
+            return;
+        }
+        if (!moveNear(prey, 14.0 + random.nextInt(8))) {
+            discard();
+        }
     }
 
     /** Перебирается в укрытие и выглядывает оттуда. */
@@ -211,6 +305,8 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     private void strike(ServerPlayerEntity prey) {
         setStance(STRIKE_STANCE);
         face(prey);
+        act("strike");
+        peeking = false;
         playSound(DreamSounds.LIK_STRIKE, 1.6f, 1.0f);
         if (tryAttack(prey)) {
             DreamState.drainClarity(prey, 10.0f);
@@ -237,6 +333,7 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
                 continue;
             }
             place(floor, yaw, stance);
+            risePending = true;
             playSound(DreamSounds.LIK_MOVE, 0.8f, 0.9f + random.nextFloat() * 0.2f);
             return true;
         }
@@ -248,6 +345,21 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
         setYaw(yaw);
         setHeadYaw(yaw);
         setBodyYaw(yaw);
+    }
+
+    @Override
+    public boolean damage(DamageSource source, float amount) {
+        boolean hurt = super.damage(source, amount);
+        if (hurt && !getWorld().isClient && isAlive()) {
+            // После нескольких ударов отступает и заходит с другой стороны.
+            if (++hitsTaken >= 4 && hideIn == 0) {
+                hitsTaken = 0;
+                hide();
+            } else {
+                act("flinch");
+            }
+        }
+        return hurt;
     }
 
     @Override
@@ -272,7 +384,16 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "stance", 0,
-                state -> state.setAndContinue(STANCES[getStance()])));
+                state -> state.setAndContinue(isDead() ? DEATH : STANCES[getStance()])));
+        AnimationController<LikEntity> actions =
+                new AnimationController<>(this, "act", 2, state -> PlayState.STOP);
+        for (String entry : ACTIONS) {
+            String[] parts = entry.split(":");
+            for (char stance : parts[1].toCharArray()) {
+                actions.triggerableAnim(parts[0] + stance, RawAnimation.begin().thenPlay(parts[0] + stance));
+            }
+        }
+        controllers.add(actions);
     }
 
     @Override

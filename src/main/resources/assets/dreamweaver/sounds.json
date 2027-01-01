@@ -253,5 +253,44 @@
     "sounds": [
       "dreamweaver:mob/lik_tap"
     ]
+  },
+  "veil.thin": {
+    "subtitle": "subtitles.dreamweaver.veil_thin",
+    "sounds": [
+      "dreamweaver:mob/veil_thin"
+    ]
+  },
+  "shadow.emerge": {
+    "subtitle": "subtitles.dreamweaver.shadow_emerge",
+    "sounds": [
+      "dreamweaver:mob/shadow_emerge"
+    ]
+  },
+  "shadow.idle": {
+    "subtitle": "subtitles.dreamweaver.shadow_idle",
+    "sounds": [
+      "dreamweaver:mob/shadow_idle1",
+      "dreamweaver:mob/shadow_idle2",
+      "dreamweaver:mob/shadow_idle3"
+    ]
+  },
+  "shadow.attack": {
+    "subtitle": "subtitles.dreamweaver.shadow_attack",
+    "sounds": [
+      "dreamweaver:mob/shadow_attack"
+    ]
+  },
+  "shadow.hurt": {
+    "subtitle": "subtitles.dreamweaver.shadow_hurt",
+    "sounds": [
+      "dreamweaver:mob/shadow_hurt1",
+      "dreamweaver:mob/shadow_hurt2"
+    ]
+  },
+  "shadow.dissolve": {
+    "subtitle": "subtitles.dreamweaver.shadow_dissolve",
+    "sounds": [
+      "dreamweaver:mob/shadow_dissolve"
+    ]
   }
 }

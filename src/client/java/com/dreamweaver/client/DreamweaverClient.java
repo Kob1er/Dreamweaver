@@ -39,6 +39,7 @@ public final class DreamweaverClient implements ClientModInitializer {
         EntityRendererRegistry.register(DreamMobs.SOMNAMBULA, SomnambulaRenderer::new);
         EntityRendererRegistry.register(DreamMobs.LIK, LikRenderer::new);
         EntityRendererRegistry.register(DreamMobs.SHEPTUN, SheptunRenderer::new);
+        EntityRendererRegistry.register(DreamMobs.SHADOW, ShadowRenderer::new);
         LikPhantoms.register();
         BlockRenderLayerMap.INSTANCE.putBlock(DreamBlocks.PALE_BLOOM, RenderLayer.getCutout());
 

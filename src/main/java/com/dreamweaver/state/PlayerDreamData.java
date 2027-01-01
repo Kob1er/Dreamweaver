@@ -16,6 +16,8 @@ public final class PlayerDreamData {
     private static final String KEY = "DreamweaverData";
 
     private float clarity = MAX_CLARITY;
+    private float tension;
+    private long tensionDay;
     private ReturnPoint returnPoint;
     private NbtCompound snapshot;
     private Wake pendingWake;
@@ -39,6 +41,24 @@ public final class PlayerDreamData {
 
     void setLastHealth(float health) {
         lastHealth = health;
+    }
+
+    /** Натяжение завесы, 0–100. Менять через Tension. */
+    public float getTension() {
+        return tension;
+    }
+
+    void setTension(float value) {
+        tension = MathHelper.clamp(value, 0.0f, 100.0f);
+    }
+
+    /** Сутки, после которых Натяжение начинает спадать. */
+    long getTensionDay() {
+        return tensionDay;
+    }
+
+    void setTensionDay(long day) {
+        tensionDay = day;
     }
 
     public SimpleInventory getSatchel() {
@@ -108,6 +128,8 @@ public final class PlayerDreamData {
 
     public void copyFrom(PlayerDreamData other) {
         clarity = other.clarity;
+        tension = other.tension;
+        tensionDay = other.tensionDay;
         returnPoint = other.returnPoint;
         snapshot = other.snapshot == null ? null : other.snapshot.copy();
         altarPos = other.altarPos;
@@ -119,6 +141,8 @@ public final class PlayerDreamData {
     public void writeNbt(NbtCompound root) {
         NbtCompound nbt = new NbtCompound();
         nbt.putFloat("Clarity", clarity);
+        nbt.putFloat("Tension", tension);
+        nbt.putLong("TensionDay", tensionDay);
         if (returnPoint != null) {
             nbt.put("Return", returnPoint.toNbt());
         }
@@ -149,6 +173,8 @@ public final class PlayerDreamData {
         if (nbt.contains("Clarity", NbtElement.FLOAT_TYPE)) {
             setClarity(nbt.getFloat("Clarity"));
         }
+        setTension(nbt.getFloat("Tension"));
+        tensionDay = nbt.getLong("TensionDay");
         returnPoint = nbt.contains("Return", NbtElement.COMPOUND_TYPE)
                 ? ReturnPoint.fromNbt(nbt.getCompound("Return"))
                 : null;

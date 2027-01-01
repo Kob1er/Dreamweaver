@@ -3,6 +3,10 @@
   "values": [
     "dreamweaver:dream_shard",
     "minecraft:amethyst_shard",
-    "minecraft:echo_shard"
+    "minecraft:echo_shard",
+    "minecraft:diamond",
+    "minecraft:emerald",
+    "minecraft:golden_apple",
+    "minecraft:enchanted_golden_apple"
   ]
 }

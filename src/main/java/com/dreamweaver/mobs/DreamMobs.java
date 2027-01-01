@@ -1,10 +1,14 @@
 package com.dreamweaver.mobs;
 
+import com.dreamweaver.core.DreamTags;
 import com.dreamweaver.core.Dreamweaver;
+import com.dreamweaver.state.Tension;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.item.SpawnEggItem;
 import net.minecraft.loot.LootTable;
 import net.minecraft.registry.Registries;
@@ -47,12 +51,26 @@ public final class DreamMobs {
             Dreamweaver.id("sheptun_spawn_egg"),
             new SpawnEggItem(SHEPTUN, 0x3A2E4E, 0xB090F0, new Item.Settings()));
 
+    public static final EntityType<ShadowEntity> SHADOW = Registry.register(
+            Registries.ENTITY_TYPE, Dreamweaver.id("shadow"),
+            EntityType.Builder.create(ShadowEntity::new, SpawnGroup.MONSTER)
+                    .setDimensions(0.9f, 1.0f)
+                    .maxTrackingRange(8)
+                    .build("shadow"));
+
+    public static final Item SHADOW_EGG = Registry.register(Registries.ITEM,
+            Dreamweaver.id("shadow_spawn_egg"),
+            new SpawnEggItem(SHADOW, 0x0C0A12, 0xE8E6F4, new Item.Settings()));
+
     public static void register() {
+        FabricDefaultAttributeRegistry.register(SHADOW, ShadowEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SHEPTUN, SheptunEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SOMNAMBULA, SomnambulaEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(LIK, LikEntity.createAttributes());
         Noise.register();
         DreamSpawner.register();
+        ShadowSpawner.register();
+        Leak.register();
     }
 
     /** Только для CI: создаёт моба, даёт ему услышать звук и проверяет добычу. */
@@ -82,7 +100,15 @@ public final class DreamMobs {
             throw new IllegalStateException("Sheptun is not registered correctly");
         }
         sheptun.discard();
-        for (String table : new String[] {"entities/lik", "entities/sheptun", "blocks/pale_bloom"}) {
+        ShadowEntity shadow = SHADOW.create(world);
+        if (shadow == null || shadow.getMaxHealth() < 23.0f) {
+            throw new IllegalStateException("Shadow is not registered correctly");
+        }
+        shadow.discard();
+        if (!new ItemStack(Items.DIAMOND).isIn(DreamTags.TENSION_MEDIUM) || Tension.tier(85.0f) != 3) {
+            throw new IllegalStateException("Tension is not configured");
+        }
+        for (String table : new String[] {"entities/shadow", "entities/lik", "entities/sheptun", "blocks/pale_bloom"}) {
             if (server.getLootManager().getLootTable(Dreamweaver.id(table)) == LootTable.EMPTY) {
                 throw new IllegalStateException("Loot table is not loaded: " + table);
             }

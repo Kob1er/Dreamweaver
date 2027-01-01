@@ -5,6 +5,7 @@ import com.dreamweaver.core.DreamSounds;
 import com.dreamweaver.dimension.DreamDimension;
 import com.dreamweaver.mobs.Noise;
 import com.dreamweaver.state.DreamState;
+import com.dreamweaver.state.Tension;
 import com.dreamweaver.state.Village;
 import com.dreamweaver.state.VillageState;
 import java.util.List;
@@ -220,6 +221,7 @@ final class NightmareRoot {
             if (!village.cleansed && pos.equals(village.root)) {
                 wither(dream, pos);
                 VillageCurse.cleanse(dream.getServer(), village);
+                Tension.add(player, -20.0f);
                 VillageCurse.title(player, "village_freed");
                 player.playSound(DreamSounds.CLEANSE, SoundCategory.AMBIENT, 1.0f, 1.0f);
             }

@@ -43,6 +43,7 @@ public final class DreamItems {
                         entries.add(DreamMobs.SOMNAMBULA_EGG);
                         entries.add(DreamMobs.LIK_EGG);
                         entries.add(DreamMobs.SHEPTUN_EGG);
+                        entries.add(DreamMobs.SHADOW_EGG);
                     })
                     .build());
 

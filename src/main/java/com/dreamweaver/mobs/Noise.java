@@ -4,8 +4,13 @@ import java.util.HashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.block.DoorBlock;
+import net.minecraft.block.FenceGateBlock;
 import net.minecraft.block.PlantBlock;
+import net.minecraft.block.TrapdoorBlock;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -77,6 +82,18 @@ public final class Noise {
         }
     }
 
+    /** Сработает ли от этого щелчка дверь, люк или калитка. */
+    private static boolean opens(BlockState state, PlayerEntity player) {
+        Block block = state.getBlock();
+        if (!(block instanceof DoorBlock || block instanceof TrapdoorBlock || block instanceof FenceGateBlock)
+                || block == Blocks.IRON_DOOR || block == Blocks.IRON_TRAPDOOR) {
+            return false;
+        }
+        // Крадущийся с предметом в руке ставит блок, а не открывает дверь.
+        return !(player.isSneaking()
+                && !(player.getMainHandStack().isEmpty() && player.getOffHandStack().isEmpty()));
+    }
+
     static void register() {
         // Драка слышна: удар по любому существу выдаёт место.
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
@@ -86,11 +103,13 @@ public final class Noise {
             }
             return ActionResult.PASS;
         });
-        // Печи, воронки и прочие хранилища сами событий не создают.
+        // Двери, люки и калитки слышны далеко. Печи и прочие хранилища сами событий не создают.
         UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
             if (world instanceof ServerWorld serverWorld && !player.isSpectator()) {
                 BlockPos pos = hit.getBlockPos();
-                if (world.getBlockEntity(pos) instanceof Inventory) {
+                if (opens(world.getBlockState(pos), player)) {
+                    emit(serverWorld, pos, player.isSneaking() ? 10 : 24, player, 1.2f);
+                } else if (world.getBlockEntity(pos) instanceof Inventory) {
                     emit(serverWorld, pos, player.isSneaking() ? 5 : 16, player, 1.0f);
                 }
             }

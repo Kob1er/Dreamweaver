@@ -66,5 +66,18 @@
   "subtitles.dreamweaver.sheptun_idle": "Кто-то шепчет",
   "subtitles.dreamweaver.sheptun_laugh": "Шептун хихикает",
   "subtitles.dreamweaver.sheptun_hurt": "Шептуну больно",
-  "subtitles.dreamweaver.sheptun_death": "Шёпот обрывается"
+  "subtitles.dreamweaver.sheptun_death": "Шёпот обрывается",
+  "entity.dreamweaver.shadow": "Тень",
+  "item.dreamweaver.shadow_spawn_egg": "Яйцо призыва Тени",
+  "subtitles.dreamweaver.veil_thin": "Завеса истончается",
+  "subtitles.dreamweaver.shadow_emerge": "Что-то поднимается из пола",
+  "subtitles.dreamweaver.shadow_idle": "Тень дышит",
+  "subtitles.dreamweaver.shadow_attack": "Тень бросается",
+  "subtitles.dreamweaver.shadow_hurt": "Тени больно",
+  "subtitles.dreamweaver.shadow_dissolve": "Тень тает",
+  "message.dreamweaver.veil.0": "Завеса снова цела.",
+  "message.dreamweaver.veil.1": "Завеса истончается. Ночью за тобой кто-то идёт.",
+  "message.dreamweaver.veil.2": "Завеса трещит. Темнота больше не пустая.",
+  "message.dreamweaver.veil.3": "Завеса прорвана. Они знают, где ты живёшь.",
+  "message.dreamweaver.veil.tremble": "Вынесенное тянет за собой."
 }

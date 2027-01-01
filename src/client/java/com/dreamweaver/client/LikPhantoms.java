@@ -27,6 +27,7 @@ final class LikPhantoms {
     private static int wait = 100;
     private static int life;
     private static int noticed;
+    private static int vanishing;
     /** Отрицательные номера не пересекаются с настоящими сущностями сервера. */
     private static int nextId = -7000;
 
@@ -46,7 +47,7 @@ final class LikPhantoms {
         }
         StatusEffectInstance distortion = player.getStatusEffect(DreamEffects.DISTORTION);
         if (phantom != null) {
-            if (--life <= 0 || distortion == null || gone(player)) {
+            if (distortion == null || --life <= 0 || vanishing > 0 && --vanishing == 0 || gone(player)) {
                 world.removeEntity(phantom.getId(), Entity.RemovalReason.DISCARDED);
                 phantom = null;
             }
@@ -64,17 +65,52 @@ final class LikPhantoms {
         spawn(world, player);
     }
 
-    /** Выглядывающий прячется, когда его заметили и отвели глаза; силуэт — если подойти или вглядеться. */
+    /**
+     * Выглядывающий манит и прячется; отвернулся, а вернулся — его уже нет.
+     * Силуэт дёргается под взглядом и оседает, если подойти или вглядеться.
+     */
     private static boolean gone(ClientPlayerEntity player) {
+        double distance = phantom.squaredDistanceTo(player);
+        if (distance < 9.0) {
+            return true;
+        }
+        if (vanishing > 0) {
+            return false;
+        }
         boolean seen = LikSight.seen(player, phantom.getPos(), phantom.getYaw(), phantom.getStance());
         if (seen) {
             noticed++;
         }
-        double near = peeking ? 3.0 : 10.0;
-        if (phantom.squaredDistanceTo(player) < near * near) {
-            return true;
+        if (peeking) {
+            if (noticed > 8 && !seen) {
+                return true;
+            }
+            if (seen && noticed == 15) {
+                if (phantom.getStance() == LikEntity.WINDOW_STANCE) {
+                    phantom.act(phantom.getWorld().random.nextBoolean() ? "scratch" : "beckon");
+                } else {
+                    phantom.act("beckon");
+                }
+            }
+            if (noticed > 60) {
+                fade();
+            }
+        } else {
+            if (seen && noticed == 4) {
+                phantom.act("twitch");
+            }
+            if (noticed > 30 || distance < 100.0) {
+                fade();
+            }
         }
-        return peeking ? noticed > 60 || noticed > 8 && !seen : noticed > 30;
+        return false;
+    }
+
+    private static void fade() {
+        boolean side = phantom.getStance() == LikEntity.PEEK_LEFT_STANCE
+                || phantom.getStance() == LikEntity.PEEK_RIGHT_STANCE;
+        phantom.act(side ? "duck" : "sink");
+        vanishing = 12;
     }
 
     private static void spawn(ClientWorld world, ClientPlayerEntity player) {
@@ -129,6 +165,10 @@ final class LikPhantoms {
                 atWindow ? 1.0f : 0.4f, 0.85f, false);
         phantom = ghost;
         noticed = 0;
+        vanishing = 0;
+        if (atWindow) {
+            ghost.act("knock");
+        }
     }
 
     private LikPhantoms() {
