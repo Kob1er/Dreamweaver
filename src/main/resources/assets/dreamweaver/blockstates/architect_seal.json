@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "spent=false": {
+      "model": "dreamweaver:block/architect_seal"
+    },
+    "spent=true": {
+      "model": "dreamweaver:block/architect_seal_spent"
+    }
+  }
+}

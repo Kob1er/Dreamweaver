@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.text.Text;
+import net.minecraft.util.Rarity;
 
 public final class DreamItems {
     public static final Item DREAM_SHARD = Registry.register(
@@ -20,6 +21,10 @@ public final class DreamItems {
 
     public static final Item PALE_PETAL = Registry.register(Registries.ITEM, Dreamweaver.id("pale_petal"),
             new PalePetalItem(new Item.Settings()));
+
+    /** Награда за Архитектора; двери начнёт открывать на этапе артефактов. */
+    public static final Item OBLIVION_KEY = Registry.register(Registries.ITEM, Dreamweaver.id("oblivion_key"),
+            new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)));
 
     public static final ItemGroup GROUP = Registry.register(
             Registries.ITEM_GROUP, Dreamweaver.id("main"), FabricItemGroup.builder()
@@ -40,10 +45,13 @@ public final class DreamItems {
                         entries.add(DreamBlocks.NIGHTMARE_ROOT);
                         entries.add(DreamBlocks.PALE_BLOOM);
                         entries.add(PALE_PETAL);
+                        entries.add(OBLIVION_KEY);
+                        entries.add(DreamBlocks.ARCHITECT_SEAL);
                         entries.add(DreamMobs.SOMNAMBULA_EGG);
                         entries.add(DreamMobs.LIK_EGG);
                         entries.add(DreamMobs.SHEPTUN_EGG);
                         entries.add(DreamMobs.SHADOW_EGG);
+                        entries.add(DreamMobs.ARCHITECT_EGG);
                     })
                     .build());
 

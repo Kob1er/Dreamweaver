@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "open=false": {
+      "model": "dreamweaver:block/rift_floor"
+    },
+    "open=true": {
+      "model": "dreamweaver:block/rift_floor"
+    }
+  }
+}

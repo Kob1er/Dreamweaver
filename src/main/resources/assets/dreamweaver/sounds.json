@@ -292,5 +292,59 @@
     "sounds": [
       "dreamweaver:mob/shadow_dissolve"
     ]
+  },
+  "architect.ambient": {
+    "subtitle": "subtitles.dreamweaver.architect_ambient",
+    "sounds": [
+      "dreamweaver:mob/architect_ambient1",
+      "dreamweaver:mob/architect_ambient2",
+      "dreamweaver:mob/architect_ambient3"
+    ]
+  },
+  "architect.cast": {
+    "subtitle": "subtitles.dreamweaver.architect_cast",
+    "sounds": [
+      "dreamweaver:mob/architect_cast1",
+      "dreamweaver:mob/architect_cast2"
+    ]
+  },
+  "architect.collapse": {
+    "subtitle": "subtitles.dreamweaver.architect_collapse",
+    "sounds": [
+      "dreamweaver:mob/architect_collapse1",
+      "dreamweaver:mob/architect_collapse2"
+    ]
+  },
+  "architect.wall": {
+    "subtitle": "subtitles.dreamweaver.architect_wall",
+    "sounds": [
+      "dreamweaver:mob/architect_wall"
+    ]
+  },
+  "architect.gravity": {
+    "subtitle": "subtitles.dreamweaver.architect_gravity",
+    "sounds": [
+      "dreamweaver:mob/architect_gravity"
+    ]
+  },
+  "architect.roar": {
+    "subtitle": "subtitles.dreamweaver.architect_roar",
+    "sounds": [
+      "dreamweaver:mob/architect_roar"
+    ]
+  },
+  "architect.hurt": {
+    "subtitle": "subtitles.dreamweaver.architect_hurt",
+    "sounds": [
+      "dreamweaver:mob/architect_hurt1",
+      "dreamweaver:mob/architect_hurt2",
+      "dreamweaver:mob/architect_hurt3"
+    ]
+  },
+  "architect.death": {
+    "subtitle": "subtitles.dreamweaver.architect_death",
+    "sounds": [
+      "dreamweaver:mob/architect_death"
+    ]
   }
 }

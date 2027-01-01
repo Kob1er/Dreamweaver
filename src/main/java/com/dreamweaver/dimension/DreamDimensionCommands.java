@@ -15,9 +15,19 @@ final class DreamDimensionCommands {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> dispatcher.register(
                 CommandManager.literal("dreamweaver")
                         .requires(source -> source.hasPermissionLevel(2))
+                        .then(CommandManager.literal("architect")
+                                .then(CommandManager.literal("arena").executes(DreamDimensionCommands::arena)))
                         .then(CommandManager.literal("dream")
                                 .then(CommandManager.literal("enter").executes(DreamDimensionCommands::enter))
                                 .then(CommandManager.literal("exit").executes(DreamDimensionCommands::exit)))));
+    }
+
+    /** Строит арену под ногами: для проверки, не дожидаясь замка. */
+    private static int arena(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {
+        ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+        ArchitectArena.build(player.getServerWorld(), player.getBlockPos().down());
+        context.getSource().sendFeedback(() -> Text.literal("Арена построена, печать в трёх блоках"), true);
+        return 1;
     }
 
     private static int enter(CommandContext<ServerCommandSource> context) throws CommandSyntaxException {

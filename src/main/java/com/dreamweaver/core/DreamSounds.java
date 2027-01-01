@@ -50,6 +50,15 @@ public final class DreamSounds {
     public static final SoundEvent SHADOW_HURT = register("shadow.hurt");
     public static final SoundEvent SHADOW_DISSOLVE = register("shadow.dissolve");
 
+    public static final SoundEvent ARCHITECT_AMBIENT = register("architect.ambient");
+    public static final SoundEvent ARCHITECT_CAST = register("architect.cast");
+    public static final SoundEvent ARCHITECT_COLLAPSE = register("architect.collapse");
+    public static final SoundEvent ARCHITECT_WALL = register("architect.wall");
+    public static final SoundEvent ARCHITECT_GRAVITY = register("architect.gravity");
+    public static final SoundEvent ARCHITECT_ROAR = register("architect.roar");
+    public static final SoundEvent ARCHITECT_HURT = register("architect.hurt");
+    public static final SoundEvent ARCHITECT_DEATH = register("architect.death");
+
     static {
         for (String biome : new String[] {"plains", "woods", "peaks", "sea"}) {
             register("ambient." + biome);

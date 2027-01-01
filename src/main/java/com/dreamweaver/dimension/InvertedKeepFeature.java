@@ -36,7 +36,7 @@ public final class InvertedKeepFeature extends Feature<DefaultFeatureConfig> {
         int x = chunk.getStartX() + (castle ? 8 : 6 + random.nextInt(5));
         int z = chunk.getStartZ() + (castle ? 8 : 6 + random.nextInt(5));
         int ground = DreamGen.surface(world, x, z);
-        int top = Math.min(ground + 56 + random.nextInt(12), world.getTopY() - 8);
+        int top = Math.min(ground + 56 + random.nextInt(12), world.getTopY() - (castle ? 16 : 8));
         if (top - ground < 40) {
             return false;
         }
@@ -59,8 +59,12 @@ public final class InvertedKeepFeature extends Feature<DefaultFeatureConfig> {
             rock(world, random, center, 8);
             tower(world, random, center, 5, 23, TOWER_LOOT);
         }
-        // Обратный поток от земли внутрь главной башни: по нему можно подняться.
-        for (int y = ground; y <= top; y++) {
+        // Замок венчает арена Архитектора.
+        if (castle) {
+            ArchitectArena.build(world, center.up(5));
+        }
+        // Обратный поток от земли внутрь главной башни (и на арену): по нему можно подняться.
+        for (int y = ground; y <= (castle ? top + 6 : top); y++) {
             BlockPos shaft = new BlockPos(x - 1, y, z);
             if (y >= top - 36 || world.isAir(shaft)) {
                 DreamGen.set(world, shaft, DreamBlocks.DREAM_UPFLOW.getDefaultState());

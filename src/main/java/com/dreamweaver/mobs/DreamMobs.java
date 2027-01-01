@@ -62,7 +62,19 @@ public final class DreamMobs {
             Dreamweaver.id("shadow_spawn_egg"),
             new SpawnEggItem(SHADOW, 0x0C0A12, 0xE8E6F4, new Item.Settings()));
 
+    public static final EntityType<ArchitectEntity> ARCHITECT = Registry.register(
+            Registries.ENTITY_TYPE, Dreamweaver.id("architect"),
+            EntityType.Builder.create(ArchitectEntity::new, SpawnGroup.MONSTER)
+                    .setDimensions(1.1f, 3.2f)
+                    .maxTrackingRange(10)
+                    .build("architect"));
+
+    public static final Item ARCHITECT_EGG = Registry.register(Registries.ITEM,
+            Dreamweaver.id("architect_spawn_egg"),
+            new SpawnEggItem(ARCHITECT, 0x1B1030, 0xC9A0FF, new Item.Settings()));
+
     public static void register() {
+        FabricDefaultAttributeRegistry.register(ARCHITECT, ArchitectEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SHADOW, ShadowEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SHEPTUN, SheptunEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(SOMNAMBULA, SomnambulaEntity.createAttributes());
@@ -108,7 +120,12 @@ public final class DreamMobs {
         if (!new ItemStack(Items.DIAMOND).isIn(DreamTags.TENSION_MEDIUM) || Tension.tier(85.0f) != 3) {
             throw new IllegalStateException("Tension is not configured");
         }
-        for (String table : new String[] {"entities/shadow", "entities/lik", "entities/sheptun", "blocks/pale_bloom"}) {
+        ArchitectEntity architect = ARCHITECT.create(world);
+        if (architect == null || architect.getMaxHealth() < 199.0f) {
+            throw new IllegalStateException("Architect is not registered correctly");
+        }
+        architect.discard();
+        for (String table : new String[] {"entities/architect", "entities/shadow", "entities/lik", "entities/sheptun", "blocks/pale_bloom"}) {
             if (server.getLootManager().getLootTable(Dreamweaver.id(table)) == LootTable.EMPTY) {
                 throw new IllegalStateException("Loot table is not loaded: " + table);
             }

@@ -1,9 +1,12 @@
 package com.dreamweaver.core;
 
+import com.dreamweaver.dimension.ArchitectSealBlock;
 import com.dreamweaver.dimension.DreamAltarBlock;
 import com.dreamweaver.dimension.DreamCatcherBlock;
 import com.dreamweaver.dimension.DreamEchoBlock;
 import com.dreamweaver.dimension.PaleBloomBlock;
+import com.dreamweaver.dimension.PhantomWallBlock;
+import com.dreamweaver.dimension.RiftFloorBlock;
 import com.dreamweaver.dimension.UpflowBlock;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -93,6 +96,33 @@ public final class DreamBlocks {
             .pistonBehavior(PistonBehavior.DESTROY)
             .luminance(state -> 8)
             .sounds(BlockSoundGroup.GRASS)));
+
+    public static final Block ARCHITECT_SEAL = register("architect_seal", new ArchitectSealBlock(
+            AbstractBlock.Settings.create()
+                    .mapColor(MapColor.PURPLE)
+                    .strength(-1.0f, 3600000.0f)
+                    .dropsNothing()
+                    .luminance(state -> state.get(ArchitectSealBlock.SPENT) ? 3 : 12)
+                    .sounds(BlockSoundGroup.AMETHYST_BLOCK)));
+
+    /** Временные блоки боя: без предметов, убираются сами. */
+    public static final Block RIFT_FLOOR = Registry.register(Registries.BLOCK, Dreamweaver.id("rift_floor"),
+            new RiftFloorBlock(AbstractBlock.Settings.create()
+                    .mapColor(MapColor.PURPLE)
+                    .strength(-1.0f, 3600000.0f)
+                    .dropsNothing()
+                    .nonOpaque()
+                    .luminance(state -> state.get(RiftFloorBlock.OPEN) ? 0 : 6)
+                    .sounds(BlockSoundGroup.DEEPSLATE)));
+
+    public static final Block PHANTOM_WALL = Registry.register(Registries.BLOCK, Dreamweaver.id("phantom_wall"),
+            new PhantomWallBlock(AbstractBlock.Settings.create()
+                    .mapColor(MapColor.PURPLE)
+                    .strength(0.4f)
+                    .dropsNothing()
+                    .nonOpaque()
+                    .luminance(state -> 5)
+                    .sounds(BlockSoundGroup.GLASS)));
 
     /** Без предмета: появляется только во сне и не ломается. */
     public static final Block DREAM_ECHO = Registry.register(Registries.BLOCK, Dreamweaver.id("dream_echo"),
