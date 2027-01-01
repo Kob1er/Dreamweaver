@@ -11,6 +11,8 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
 import net.minecraft.entity.data.TrackedData;
 import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -53,6 +55,10 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
 
     /** Столько тиков Лик уходит в укрытие, прежде чем переместиться. */
     private static final int HIDE_TICKS = 12;
+    /** Ответ на удар: столько тиков до урона, из них последние — замах. */
+    private static final int COUNTER_TICKS = 15;
+    private static final int AMBUSH_TICKS = 30;
+    private static final int SWING_TICKS = 5;
     private static final int STEP_DELAY = 8;
     private static final double REACH = 2.6;
 
@@ -68,6 +74,12 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     private int hideIn;
     private int actIn = 40;
     private int hitsTaken;
+    /** Кто ударил и кому сейчас отвечает. */
+    private ServerPlayerEntity attacker;
+    private int counterIn;
+    private int counterRest;
+    private int ambushIn;
+    private int ambushRest;
     private boolean risePending;
 
     public LikEntity(EntityType<? extends HostileEntity> type, World world) {
@@ -166,6 +178,21 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
             if (--hideIn == 0) {
                 relocate(prey);
             }
+            return;
+        }
+        if (counterRest > 0) {
+            counterRest--;
+        }
+        if (ambushRest > 0) {
+            ambushRest--;
+        }
+        // Ответ на удар важнее всего: тут взгляд его уже не держит.
+        if (counterIn > 0) {
+            counter();
+            return;
+        }
+        if (ambushIn > 0) {
+            ambush();
             return;
         }
         if (watched) {
@@ -351,15 +378,103 @@ public final class LikEntity extends HostileEntity implements GeoEntity {
     public boolean damage(DamageSource source, float amount) {
         boolean hurt = super.damage(source, amount);
         if (hurt && !getWorld().isClient && isAlive()) {
-            // После нескольких ударов отступает и заходит с другой стороны.
-            if (++hitsTaken >= 4 && hideIn == 0) {
-                hitsTaken = 0;
-                hide();
+            if (source.getAttacker() instanceof ServerPlayerEntity player && !player.isSpectator()) {
+                answer(player);
             } else {
                 act("flinch");
             }
         }
         return hurt;
+    }
+
+    /** На удар вблизи бьёт в ответ, на третий или на выстрел издалека заходит за спину. */
+    private void answer(ServerPlayerEntity player) {
+        attacker = player;
+        hideIn = 0;
+        hitsTaken++;
+        face(player);
+        act("flinch");
+        boolean far = squaredDistanceTo(player) > 5.0 * 5.0;
+        if ((far || hitsTaken >= 3) && ambushRest == 0 && ambushIn == 0 && blackout(player)) {
+            hitsTaken = 0;
+            counterIn = 0;
+        } else if (!far && counterRest == 0 && counterIn == 0 && ambushIn == 0) {
+            counterIn = COUNTER_TICKS;
+            counterRest = 40;
+        }
+    }
+
+    /** Замах и удар в ответ. */
+    private void counter() {
+        counterIn--;
+        if (attacker == null || !attacker.isAlive() || attacker.getWorld() != getWorld()) {
+            counterIn = 0;
+            return;
+        }
+        if (counterIn == SWING_TICKS) {
+            setStance(STRIKE_STANCE);
+            face(attacker);
+            act("strike");
+            playSound(DreamSounds.LIK_STRIKE, 1.4f, 1.15f);
+        } else if (counterIn == 0) {
+            hit(attacker);
+        }
+    }
+
+    /** Свет гаснет, а Лик уже за спиной. */
+    private boolean blackout(ServerPlayerEntity player) {
+        Vec3d look = player.getRotationVec(1.0f);
+        Vec3d back = new Vec3d(look.x, 0.0, look.z);
+        if (back.lengthSquared() < 0.01) {
+            return false;
+        }
+        back = back.normalize().multiply(-1.8);
+        BlockPos floor = Spots.findFloor(getWorld(), BlockPos.ofFloored(
+                player.getX() + back.x, player.getY() + 1.0, player.getZ() + back.z), 3);
+        if (floor == null) {
+            return false;
+        }
+        player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 60, 0, false, false));
+        place(floor, Peeks.facing(Vec3d.ofBottomCenter(floor), player.getPos()), random.nextInt(STRIKE_STANCE));
+        playSound(DreamSounds.LIK_MOVE, 1.2f, 1.3f);
+        ambushIn = AMBUSH_TICKS;
+        ambushRest = 100;
+        peeking = false;
+        return true;
+    }
+
+    /** Кто успел обернуться, того не тронет: только посмотрит в лицо. */
+    private void ambush() {
+        ambushIn--;
+        if (attacker == null || !attacker.isAlive() || attacker.getWorld() != getWorld()) {
+            ambushIn = 0;
+            return;
+        }
+        if (ambushIn == SWING_TICKS) {
+            Vec3d to = getPos().add(0.0, 1.8, 0.0).subtract(attacker.getEyePos()).normalize();
+            if (attacker.getRotationVec(1.0f).dotProduct(to) > 0.5) {
+                ambushIn = 0;
+                playSound(DreamSounds.LIK_NOTICE, 1.2f, 0.9f);
+                act("twitch");
+                return;
+            }
+            setStance(STRIKE_STANCE);
+            face(attacker);
+            act("strike");
+            playSound(DreamSounds.LIK_STRIKE, 1.6f, 1.0f);
+        } else if (ambushIn == 0) {
+            hit(attacker);
+        }
+    }
+
+    private void hit(ServerPlayerEntity player) {
+        if (squaredDistanceTo(player) > 4.5 * 4.5 || !canSee(player)
+                || !player.damage(getDamageSources().mobAttack(this), 5.0f)) {
+            return;
+        }
+        player.takeKnockback(0.8, getX() - player.getX(), getZ() - player.getZ());
+        player.velocityModified = true;
+        DreamState.drainClarity(player, 6.0f);
     }
 
     @Override
